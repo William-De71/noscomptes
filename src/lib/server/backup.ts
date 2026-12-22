@@ -13,8 +13,8 @@ export type Backup = { name: string; kind: BackupKind; date: string; size: numbe
 export const backupDir = resolve(BACKUP_DIR ?? join(dirname(dbPath), 'sauvegardes'));
 export const backupKeep = BACKUP_KEEP;
 
-// budget-2026-12-22_031500-auto.db
-const NAME = /^budget-(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})-(auto|manuelle)\.db$/;
+// noscomptes-2026-12-22_031500-auto.db
+const NAME = /^noscomptes-(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})-(auto|manuelle)\.db$/;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Date et heure locales (fuseau du conteneur, TZ) : « 2026-12-22 » et « 031500 ». */
@@ -52,7 +52,7 @@ export function createBackup(kind: BackupKind): Promise<string> {
 		try {
 			mkdirSync(backupDir, { recursive: true });
 			const { day, time } = stamp();
-			const name = `budget-${day}_${time}-${kind}.db`;
+			const name = `noscomptes-${day}_${time}-${kind}.db`;
 			const tmp = join(backupDir, `.${name}.part`);
 			await sqlite.backup(tmp);
 			renameSync(tmp, join(backupDir, name)); // la copie n'apparaît qu'une fois complète
@@ -83,9 +83,9 @@ export function startAutoBackup() {
 		if (listBackups().some((b) => b.kind === 'auto' && b.date.startsWith(today))) return;
 		try {
 			const name = await createBackup('auto');
-			console.log(`[budget] sauvegarde automatique : ${name}`);
+			console.log(`[noscomptes] sauvegarde automatique : ${name}`);
 		} catch (e) {
-			console.error('[budget] échec de la sauvegarde automatique', e);
+			console.error('[noscomptes] échec de la sauvegarde automatique', e);
 		}
 	};
 	setTimeout(check, 60_000).unref();

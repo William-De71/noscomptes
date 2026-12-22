@@ -42,7 +42,7 @@ export function isAllowedAddress(address: string): boolean {
 
 // --- 2. Mot de passe --------------------------------------------------------
 
-export const SESSION_COOKIE = 'budget_session';
+export const SESSION_COOKIE = 'noscomptes_session';
 export const SESSION_DAYS = 30;
 
 export const authEnabled = () => Boolean(APP_PASSWORD);

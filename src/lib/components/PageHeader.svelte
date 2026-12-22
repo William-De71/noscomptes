@@ -10,7 +10,7 @@
 	}: { title: string; subtitle?: string; back?: string; actions?: Snippet } = $props();
 </script>
 
-<svelte:head><title>{title} · Budget</title></svelte:head>
+<svelte:head><title>{title} · Nos Comptes</title></svelte:head>
 
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4 lg:mb-8">
 	<div class="min-w-0">

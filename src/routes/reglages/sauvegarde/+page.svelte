@@ -62,7 +62,7 @@
 				</div>
 			{/each}
 		</div>
-		<p class="mt-3 px-1 text-xs text-slate-500 dark:text-slate-400">Pour restaurer une sauvegarde, suis la procédure du README (arrêt du conteneur, remplacement du fichier budget.db).</p>
+		<p class="mt-3 px-1 text-xs text-slate-500 dark:text-slate-400">Pour restaurer une sauvegarde, suis la procédure du README (arrêt du conteneur, remplacement du fichier noscomptes.db).</p>
 	{/if}
 </section>
 

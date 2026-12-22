@@ -10,17 +10,17 @@ import { assets, immutable } from '$app/manifest';
 import { version } from '$app/env';
 import { self } from '$app/service-worker';
 
-const CACHE = `budget-${version}`;
+const CACHE = `noscomptes-${version}`;
 const FILES = [...immutable, ...assets].map((f) => new URL(f.path, self.registration.scope).pathname);
 const CACHED = new Set(FILES);
 
 const OFFLINE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Budget · hors connexion</title><style>
+<title>Nos Comptes · hors connexion</title><style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;text-align:center;padding:24px}
 @media (prefers-color-scheme:dark){body{background:#020617;color:#f1f5f9}p{color:#94a3b8}}
 img{width:64px;height:64px;border-radius:16px}h1{font-size:1.25rem;margin:16px 0 8px}p{color:#64748b;max-width:22rem;margin:0 auto 20px}
 button{font:inherit;border:0;border-radius:12px;padding:10px 18px;background:#4f46e5;color:#fff}
-</style></head><body><main><img src="/icons/icon-192.png" alt=""><h1>Pas de connexion à Budget</h1>
+</style></head><body><main><img src="/icons/icon-192.png" alt=""><h1>Pas de connexion à Nos Comptes</h1>
 <p>L’application n’est accessible que depuis le réseau local de la maison. Vérifie que le Wi-Fi est activé, puis réessaie.</p>
 <button onclick="location.reload()">Réessayer</button></main></body></html>`;
 

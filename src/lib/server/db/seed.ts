@@ -76,5 +76,5 @@ export function seedIfEmpty(db: BetterSQLite3Database<Record<string, unknown>>) 
 		}))
 	);
 	db.insert(categories).values(rows).run();
-	console.log(`[budget] ${rows.length} catégories de départ créées`);
+	console.log(`[noscomptes] ${rows.length} catégories de départ créées`);
 }

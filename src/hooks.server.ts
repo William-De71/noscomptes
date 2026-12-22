@@ -20,7 +20,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// 1. Réseau local uniquement
 	const address = event.getClientAddress();
 	if (!isAllowedAddress(address)) {
-		console.warn(`[budget] accès refusé depuis ${address}`);
+		console.warn(`[noscomptes] accès refusé depuis ${address}`);
 		return new Response('Accès réservé au réseau local.', { status: 403 });
 	}
 

@@ -35,7 +35,7 @@
 				<span class="flex size-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-md shadow-brand-600/30">
 					<Wallet class="size-5" />
 				</span>
-				<span class="text-lg font-semibold tracking-tight">Budget</span>
+				<span class="text-lg font-semibold tracking-tight">Nos Comptes</span>
 			</a>
 
 			<a href="/transactions/nouvelle" class="btn-primary mb-6 w-full">
@@ -74,7 +74,7 @@
 		<header class="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90" style="padding-top: calc(0.75rem + env(safe-area-inset-top))">
 			<a href="/" class="flex items-center gap-2.5">
 				<span class="flex size-8 items-center justify-center rounded-lg bg-brand-600 text-white"><Wallet class="size-4" /></span>
-				<span class="font-semibold tracking-tight">Budget</span>
+				<span class="font-semibold tracking-tight">Nos Comptes</span>
 			</a>
 			<button type="button" class="btn-ghost px-2.5 {moreActive ? 'text-brand-600 dark:text-brand-100' : ''}" onclick={() => (moreOpen = true)} aria-label="Plus de pages">
 				<Menu class="size-5" />

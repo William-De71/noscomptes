@@ -1,6 +1,6 @@
 {
-	"name": "Budget",
-	"short_name": "Budget",
+	"name": "Nos Comptes",
+	"short_name": "Nos Comptes",
 	"description": "Comptes, budget et épargne du foyer",
 	"lang": "fr",
 	"start_url": "/",

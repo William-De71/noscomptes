@@ -13,7 +13,7 @@ RUN npm run build && npm prune --omit=dev
 FROM node:22-slim
 ENV NODE_ENV=production \
     PORT=3000 \
-    DATABASE_PATH=/data/budget.db \
+    DATABASE_PATH=/data/noscomptes.db \
     MIGRATIONS_DIR=/app/drizzle \
     TZ=Europe/Paris
 WORKDIR /app

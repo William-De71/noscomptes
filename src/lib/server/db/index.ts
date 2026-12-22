@@ -25,7 +25,7 @@ export function initDatabase() {
 	migrate(db, { migrationsFolder: resolve(MIGRATIONS_DIR) });
 	seedIfEmpty(db);
 	ready = true;
-	console.log(`[budget] base de données prête : ${dbPath}`);
+	console.log(`[noscomptes] base de données prête : ${dbPath}`);
 }
 
 export type DB = typeof db;

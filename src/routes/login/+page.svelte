@@ -7,7 +7,7 @@
 	let pending = $state(false);
 </script>
 
-<svelte:head><title>Connexion · Budget</title></svelte:head>
+<svelte:head><title>Connexion · Nos Comptes</title></svelte:head>
 
 <main class="flex min-h-dvh items-center justify-center p-6">
 	<div class="w-full max-w-sm">
@@ -15,7 +15,7 @@
 			<div class="flex size-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30">
 				<Wallet class="size-7" />
 			</div>
-			<h1 class="text-2xl font-semibold tracking-tight">Budget</h1>
+			<h1 class="text-2xl font-semibold tracking-tight">Nos Comptes</h1>
 			<p class="text-sm text-slate-500 dark:text-slate-400">Comptes, épargne et budget du foyer</p>
 		</div>
 

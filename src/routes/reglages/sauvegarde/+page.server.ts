@@ -18,7 +18,7 @@ export const actions: Actions = {
 		try {
 			return { created: await createBackup('manuelle') };
 		} catch (e) {
-			console.error('[budget] échec de la sauvegarde', e);
+			console.error('[noscomptes] échec de la sauvegarde', e);
 			return fail(500, { message: 'La sauvegarde a échoué : vérifie la place disponible et les droits sur le dossier des données.' });
 		}
 	},

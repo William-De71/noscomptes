@@ -1,4 +1,4 @@
-# Budget
+# Nos Comptes
 
 Gestion des comptes, de l'épargne et du budget du foyer, hébergée en local avec
 Docker. Accessible depuis le PC et le téléphone sur le **réseau local
@@ -39,7 +39,7 @@ téléphone.
 
 ## Données et sauvegarde
 
-Toutes les données sont dans un seul fichier : `data/budget.db` (SQLite).
+Toutes les données sont dans un seul fichier : `data/noscomptes.db` (SQLite).
 
 - **Sauvegarde automatique** : une copie complète chaque jour dans
   `data/sauvegardes/`, les 30 dernières sont gardées (`BACKUP_KEEP` dans `.env`,
@@ -53,8 +53,8 @@ Toutes les données sont dans un seul fichier : `data/budget.db` (SQLite).
 
 ```bash
 docker compose down
-mv data/budget.db data/budget.db.ancien && rm -f data/budget.db-wal data/budget.db-shm
-cp data/sauvegardes/budget-AAAA-MM-JJ_HHMMSS-auto.db data/budget.db
+mv data/noscomptes.db data/noscomptes.db.ancien && rm -f data/noscomptes.db-wal data/noscomptes.db-shm
+cp data/sauvegardes/noscomptes-AAAA-MM-JJ_HHMMSS-auto.db data/noscomptes.db
 docker compose up -d
 ```
 

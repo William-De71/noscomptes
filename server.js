@@ -4,21 +4,21 @@
 // casse la protection CSRF des formulaires et les cookies.
 import http from 'node:http';
 
-process.env.PROTOCOL_HEADER = 'x-budget-proto';
+process.env.PROTOCOL_HEADER = 'x-noscomptes-proto';
 const { handler } = await import('./build/handler.js');
 
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
 
 const server = http.createServer((req, res) => {
-	req.headers['x-budget-proto'] = 'http';
+	req.headers['x-noscomptes-proto'] = 'http';
 	handler(req, res, () => {
 		res.statusCode = 404;
 		res.end('Not found');
 	});
 });
 
-server.listen(port, host, () => console.log(`[budget] en écoute sur http://${host}:${port}`));
+server.listen(port, host, () => console.log(`[noscomptes] en écoute sur http://${host}:${port}`));
 
 // Arrêt propre (docker stop)
 for (const signal of ['SIGTERM', 'SIGINT']) {

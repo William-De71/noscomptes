@@ -1,14 +1,14 @@
-# Budget : comptes, épargne et budget du foyer. Réseau local uniquement.
+# Nos Comptes : comptes, épargne et budget du foyer. Réseau local uniquement.
 services:
-  budget:
+  noscomptes:
     build: .
-    image: budget:local
-    container_name: budget
+    image: noscomptes:local
+    container_name: noscomptes
     restart: unless-stopped
     ports:
-      - "${BUDGET_PORT:-3003}:3000"
+      - "${NOSCOMPTES_PORT:-3003}:3000"
     volumes:
-      # Base SQLite (budget.db) et sauvegardes automatiques (sauvegardes/).
+      # Base SQLite (noscomptes.db) et sauvegardes automatiques (sauvegardes/).
       - ./data:/data:Z  # :Z = étiquette SELinux (Fedora)
     environment:
       APP_PASSWORD: "${APP_PASSWORD:?definissez APP_PASSWORD dans .env}"

@@ -5,8 +5,8 @@ const optional = (value: string | undefined) => (value ? value : undefined);
 
 export const variables = defineEnvVars({
 	DATABASE_PATH: {
-		description: 'Chemin du fichier SQLite (défaut : data/budget.db)',
-		schema: (v) => v || 'data/budget.db'
+		description: 'Chemin du fichier SQLite (défaut : data/noscomptes.db)',
+		schema: (v) => v || 'data/noscomptes.db'
 	},
 	MIGRATIONS_DIR: {
 		description: 'Dossier des migrations SQL (défaut : drizzle)',
