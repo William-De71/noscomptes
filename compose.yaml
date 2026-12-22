@@ -1,0 +1,23 @@
+# Budget : comptes, épargne et budget du foyer. Réseau local uniquement.
+services:
+  budget:
+    build: .
+    image: budget:local
+    container_name: budget
+    restart: unless-stopped
+    ports:
+      - "${BUDGET_PORT:-3003}:3000"
+    volumes:
+      # Base SQLite : un seul fichier, budget.db, à sauvegarder.
+      - ./data:/data:Z  # :Z = étiquette SELinux (Fedora)
+    environment:
+      APP_PASSWORD: "${APP_PASSWORD:?definissez APP_PASSWORD dans .env}"
+      ALLOWED_NETWORKS: "${ALLOWED_NETWORKS:-}"
+      TZ: "${TZ:-Europe/Paris}"
+      # Taille maximale d'un relevé importé
+      BODY_SIZE_LIMIT: "10M"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp

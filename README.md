@@ -1,0 +1,83 @@
+# Budget
+
+Gestion des comptes, de l'épargne et du budget du foyer, hébergée en local avec
+Docker. Accessible depuis le PC et le téléphone sur le **réseau local
+uniquement**.
+
+Inspiré d'une feuille de suivi de budget mensuelle : prévu / réel par catégorie,
+frais fixes à cocher, report du solde d'un mois sur l'autre.
+
+## Démarrer
+
+```bash
+cp .env.example .env      # puis choisir APP_PASSWORD
+docker compose up -d --build
+```
+
+Ensuite, ouvre `http://<ip-du-pc>:3003` depuis le PC ou le téléphone
+(ex. `http://192.168.1.20:3003`).
+
+| Commande | Effet |
+|---|---|
+| `docker compose logs -f` | Voir les journaux |
+| `docker compose up -d --build` | Mettre à jour après une modification du code |
+| `docker compose down` | Arrêter |
+
+## Données et sauvegarde
+
+Toutes les données sont dans un seul fichier : `data/budget.db` (SQLite).
+Pour sauvegarder à chaud, sans arrêter l'application :
+
+```bash
+sqlite3 data/budget.db ".backup 'budget-$(date +%F).db'"
+```
+
+## Import des relevés
+
+Page **Import** : envoyer un relevé exporté depuis l'espace en ligne de la banque.
+Le format **OFX** (« Money » / « Quicken ») est le plus fiable : identifiant unique
+par opération et solde du compte. QIF et CSV sont aussi lus (colonnes reconnues
+automatiquement, corrigeables dans l'aperçu).
+
+- Rien n'est enregistré avant confirmation de l'aperçu.
+- Réimporter une période déjà importée n'ajoute que les nouvelles opérations.
+- Une opération déjà saisie à la main est proposée au rapprochement.
+- Le compte est reconnu par son numéro dès le deuxième import.
+- Le dernier import d'un compte peut être annulé (opérations et solde de départ).
+- Le fichier envoyé n'est gardé qu'en mémoire, deux heures au plus, le temps de l'aperçu.
+
+## Sécurité
+
+- **Filtre réseau** : seules les adresses privées (10.x, 172.16-31.x, 192.168.x,
+  localhost) sont servies ; toute autre adresse reçoit une 403. Pour exclure un
+  sous-réseau VPN, restreins `ALLOWED_NETWORKS` dans `.env` (voir `.env.example`).
+- **Mot de passe** unique (`APP_PASSWORD`), session de 30 jours dans un cookie
+  signé, 5 essais au plus par période de 5 minutes.
+- Aucune ressource externe : polices et icônes sont servies par l'application.
+- Conteneur non root, système de fichiers en lecture seule.
+- N'ouvre pas le port 3003 sur ta box (pas de redirection de port).
+
+## Développement
+
+```bash
+npm install
+npm run dev               # http://localhost:5173 (sans mot de passe si APP_PASSWORD est vide)
+npm run check             # vérification TypeScript / Svelte
+npx drizzle-kit generate  # après une modification de src/lib/server/db/schema.ts
+```
+
+Stack : SvelteKit 3 (Svelte 5), Tailwind CSS 4, SQLite (better-sqlite3 et
+Drizzle ORM). Les migrations de `drizzle/` sont appliquées au démarrage.
+Les montants sont stockés en centimes.
+
+## Avancement
+
+| Phase | Contenu | État |
+|---|---|---|
+| 1. Socle | SvelteKit, Docker, SQLite, menu responsive, connexion, filtre réseau | ✅ |
+| 2. Configuration | Comptes (courant, joint, livret, épargne salariale…), catégories et budgets par défaut | ✅ |
+| 3. Transactions | Liste filtrable, ajout rapide, virements entre comptes | ✅ |
+| 4. Budget et échéances | Prévu / réel par mois, frais fixes et crédits à cocher, report du solde | ✅ |
+| 5. Import | Relevés bancaires OFX / QIF / CSV, doublons, rapprochement, règles de catégorisation | ✅ |
+| 6. Tableaux de bord | Épargne (valorisations PEE/PER), bilan annuel, graphiques | ⏳ |
+| 7. Finitions | Sauvegarde automatique, export CSV, PWA (icône sur l'écran d'accueil) | ⏳ |
