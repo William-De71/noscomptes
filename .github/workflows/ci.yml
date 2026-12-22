@@ -1,0 +1,65 @@
+# Vérifications à chaque push et pull request : types, construction, essai de
+# démarrage (HTTP, HTTPS, données de démonstration) et image Docker.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Vérification et essai
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Vérification des types (svelte-check)
+        run: npm run check
+      - run: npm run build
+      - name: Essai de démarrage
+        run: bash scripts/smoke-test.sh
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Construction de l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: noscomptes:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Démarrage du conteneur (lecture seule, HTTPS)
+        run: |
+          mkdir -p "$RUNNER_TEMP/data" && sudo chown 1000:1000 "$RUNNER_TEMP/data"
+          docker run -d --name essai --read-only --tmpfs /tmp \
+            --security-opt no-new-privileges:true \
+            -v "$RUNNER_TEMP/data:/data" -e APP_PASSWORD=essai -e TLS_HOSTS=127.0.0.1 \
+            -p 127.0.0.1:3000:3000 noscomptes:ci
+          for _ in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' essai)" = healthy ] && break
+            sleep 2
+          done
+          docker logs essai
+          [ "$(docker inspect -f '{{.State.Health.Status}}' essai)" = healthy ]
+          sudo cp "$RUNNER_TEMP/data/tls/ca.crt" "$RUNNER_TEMP/ca.crt" && sudo chmod 644 "$RUNNER_TEMP/ca.crt"
+          curl -sf --cacert "$RUNNER_TEMP/ca.crt" -o /dev/null https://127.0.0.1:3000/login
+          echo "Conteneur sain, HTTPS vérifié."

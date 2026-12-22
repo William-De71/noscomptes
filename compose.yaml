@@ -1,8 +1,10 @@
 # Nos Comptes : comptes, épargne et budget du foyer. Réseau local uniquement.
 services:
   noscomptes:
+    # Image construite ici (build) ; ou image publiée, avec dans .env :
+    # NOSCOMPTES_IMAGE=ghcr.io/<propriétaire>/noscomptes:latest
     build: .
-    image: noscomptes:local
+    image: ${NOSCOMPTES_IMAGE:-noscomptes:local}
     container_name: noscomptes
     restart: unless-stopped
     ports:

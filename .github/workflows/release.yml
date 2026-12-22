@@ -1,0 +1,40 @@
+# Crée la release GitHub d'une version : pousser un tag v1.2.3 dont le numéro
+# correspond à « version » dans package.json. Les notes listent les changements
+# depuis la version précédente ; l'image Docker est publiée par docker.yml.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Le tag correspond à package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, mais package.json indique $version"
+            exit 1
+          fi
+      - name: Création de la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/noscomptes:${GITHUB_REF_NAME#v}"
+          cat > notes.md <<NOTES
+          ## Installation
+
+          \`\`\`bash
+          docker pull $image
+          \`\`\`
+
+          Ou, avec le compose.yaml du dépôt : \`NOSCOMPTES_IMAGE=$image\` dans \`.env\`, puis \`docker compose pull && docker compose up -d\`.
+          La base est mise à jour automatiquement au démarrage ; une sauvegarde avant mise à jour reste conseillée (Réglages › Sauvegarde).
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --notes-file notes.md --title "Nos Comptes ${GITHUB_REF_NAME}"

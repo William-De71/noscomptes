@@ -1,27 +1,91 @@
 # Nos Comptes
 
-Gestion des comptes, de l'épargne et du budget du foyer, hébergée en local avec
-Docker. Accessible depuis le PC et le téléphone sur le **réseau local
-uniquement**.
+**Comptes, épargne et budget du foyer, hébergés chez soi.** Une application web
+simple pour suivre comptes courants, compte joint, livrets et épargne salariale,
+tenir un budget prévu / réel et préparer ses projets d'épargne. Elle tourne dans
+un conteneur Docker et s'utilise depuis le PC et le téléphone, **sur le réseau
+local uniquement** : aucune donnée ne sort de la maison.
 
-Inspiré d'une feuille de suivi de budget mensuelle : prévu / réel par catégorie,
-frais fixes à cocher, report du solde d'un mois sur l'autre.
+![Nos Comptes sur PC et sur téléphone](docs/images/apercu.webp)
+
+## Ce qu'elle fait
+
+- **Tous les comptes** : courant, joint, livrets (taux, plafond), épargne
+  salariale PEE / PER (valorisations, date de disponibilité), espèces.
+- **Budget mensuel** prévu / réel par catégorie, report du solde d'un mois sur
+  l'autre, frais fixes et crédits à cocher, échéancier.
+- **Import des relevés** OFX, QIF ou CSV de la banque, avec détection des
+  doublons, rapprochement et règles de catégorisation ; import d'un historique
+  tenu sur un classeur Excel.
+- **Objectifs d'épargne** en enveloppes (un livret, plusieurs projets) et
+  **alertes** : découvert, seuil, budgets dépassés, échéances en retard.
+- **Bilan annuel**, graphiques, export CSV.
+- **Sauvegardes** automatiques, copie possible sur un NAS.
+- **Installable** sur le téléphone, thème clair et sombre, **HTTPS local** avec
+  un certificat généré par l'application.
+
+## Captures
+
+Données fictives (voir « Essayer avec des données de démonstration »).
+
+| Budget du mois | Objectifs d'épargne |
+|---|---|
+| ![Budget prévu et réel du mois](docs/images/budget.webp) | ![Objectifs en enveloppes sur les livrets](docs/images/objectifs.webp) |
+| **Épargne** | **Bilan annuel (thème sombre)** |
+| ![Livrets et évolution de l'épargne](docs/images/epargne.webp) | ![Bilan annuel](docs/images/bilan.webp) |
+| **Transactions** | **Échéances** |
+| ![Liste des transactions](docs/images/transactions.webp) | ![Échéancier du mois](docs/images/echeances.webp) |
+
+Sur le téléphone :
+
+<p>
+  <img src="docs/images/accueil-mobile.webp" alt="Accueil sur téléphone" width="190">
+  <img src="docs/images/budget-mobile.webp" alt="Budget sur téléphone, thème sombre" width="190">
+  <img src="docs/images/objectifs-mobile.webp" alt="Objectifs sur téléphone" width="190">
+  <img src="docs/images/alertes-mobile.webp" alt="Alertes sur téléphone, thème sombre" width="190">
+</p>
 
 ## Démarrer
 
+Il faut Docker (avec Docker Compose) sur la machine qui héberge l'application :
+un PC allumé, un mini-serveur, un NAS ou un Raspberry Pi (image amd64 et arm64).
+
 ```bash
+git clone <adresse-du-dépôt> noscomptes && cd noscomptes
 cp .env.example .env      # puis choisir APP_PASSWORD
 docker compose up -d --build
 ```
 
-Ensuite, ouvre `http://<ip-du-pc>:3003` depuis le PC ou le téléphone
+Ensuite, ouvre `http://<ip-du-serveur>:3003` depuis le PC ou le téléphone
 (ex. `http://192.168.1.20:3003`).
+
+**Sans construire l'image** : chaque version est publiée sur le registre de
+GitHub. Sur le serveur, seuls `compose.yaml` et `.env` sont nécessaires ; mets
+dans `.env` :
+
+```bash
+NOSCOMPTES_IMAGE=ghcr.io/<propriétaire>/noscomptes:latest
+```
+
+puis `docker compose pull && docker compose up -d` (et de même pour mettre à jour).
 
 | Commande | Effet |
 |---|---|
 | `docker compose logs -f` | Voir les journaux |
 | `docker compose up -d --build` | Mettre à jour après une modification du code |
+| `docker compose pull && docker compose up -d` | Mettre à jour depuis l'image publiée |
 | `docker compose down` | Arrêter |
+
+### Essayer avec des données de démonstration
+
+Un foyer fictif, sur une base à part (les vraies données ne sont pas touchées) :
+
+```bash
+npm install && npm run build
+DATABASE_PATH=data/demo.db PORT=3010 node server.js   # crée la base, puis Ctrl+C
+node scripts/demo-data.mjs data/demo.db
+DATABASE_PATH=data/demo.db PORT=3010 node server.js   # http://localhost:3010
+```
 
 ## Installer sur le téléphone
 
@@ -224,6 +288,30 @@ Stack : SvelteKit 3 (Svelte 5), Tailwind CSS 4, SQLite (better-sqlite3 et
 Drizzle ORM). Les migrations de `drizzle/` sont appliquées au démarrage.
 Les montants sont stockés en centimes.
 
+```bash
+npm run build && bash scripts/smoke-test.sh   # essai de démarrage HTTP, HTTPS et démo
+```
+
+### Intégration continue et versions
+
+Les workflows GitHub Actions (`.github/workflows/`) :
+
+| Workflow | Quand | Ce qu'il fait |
+|---|---|---|
+| `ci.yml` | push sur `main`, pull request | vérification des types, construction, essai de démarrage, construction et démarrage de l'image Docker (lecture seule, HTTPS) |
+| `docker.yml` | push sur `main`, tag `v*` | publie l'image `ghcr.io/<propriétaire>/noscomptes` (amd64 et arm64) : `main` pour la branche, `1.2.3`, `1.2`, `1` et `latest` pour une version |
+| `release.yml` | tag `v*` | crée la release GitHub avec les notes de changements |
+
+Dependabot propose les mises à jour des dépendances, des actions et de l'image
+de base.
+
+**Publier une version** : mets à jour `version` dans `package.json`, commite,
+puis crée et pousse le tag correspondant (`git tag v1.0.0 && git push origin v1.0.0`).
+La release vérifie que le tag et `package.json` concordent. Au premier envoi,
+l'image est privée sur GitHub : rends-la publique dans les réglages du paquet
+(Packages › noscomptes › Package settings) si tu veux la récupérer sans
+identifiant.
+
 ## Avancement
 
 | Phase | Contenu | État |
@@ -239,3 +327,9 @@ Les montants sont stockés en centimes.
 | 9. Historique Excel | Import du classeur de suivi : catégories, prévus, transactions | ✅ |
 | 10. Objectifs et alertes | Objectifs d'épargne en enveloppes, alertes de budget | ✅ |
 | 11. HTTPS local | Certificat généré en local, application installable complète | ✅ |
+
+## Licence
+
+[MIT](LICENSE) © 2026 WiSaMaDe : utilisation, modification et redistribution
+libres, y compris commerciales, en conservant la mention de copyright et la
+licence. Le logiciel est fourni tel quel, sans garantie.
