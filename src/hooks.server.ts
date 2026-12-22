@@ -26,7 +26,8 @@ export const init: ServerInit = () => {
 	setInterval(autoMoves, 3_600_000).unref();
 };
 
-const PUBLIC_PATHS = ['/login', '/health'];
+// /certificat : installer l'autorité HTTPS sur un appareil, avant toute connexion
+const PUBLIC_PATHS = ['/login', '/health', '/certificat', '/certificat/noscomptes-ca.cer'];
 
 export const handle: Handle = async ({ event, resolve }) => {
 	// 1. Réseau local uniquement

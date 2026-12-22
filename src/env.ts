@@ -44,6 +44,14 @@ export const variables = defineEnvVars({
 			return n;
 		}
 	},
+	TLS_HOSTS: {
+		description: 'Adresses du serveur (IP fixe, nom) pour le HTTPS local, séparées par des virgules. Vide : HTTP.',
+		schema: optional
+	},
+	TLS_DIR: {
+		description: 'Dossier des certificats HTTPS (défaut : dossier « tls » à côté de la base ; fixé par server.js)',
+		schema: optional
+	},
 	ALLOWED_NETWORKS: {
 		description: 'Réseaux autorisés (CIDR séparés par des virgules). Défaut : réseaux privés.',
 		schema: optional

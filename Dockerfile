@@ -21,7 +21,7 @@ COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/build ./build
 COPY --from=build --chown=node:node /app/drizzle ./drizzle
-COPY --from=build --chown=node:node /app/server.js ./
+COPY --from=build --chown=node:node /app/server.js /app/tls.js ./
 RUN mkdir -p /data && chown node:node /data
 USER node
 VOLUME /data

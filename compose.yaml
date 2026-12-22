@@ -17,6 +17,8 @@ services:
     environment:
       APP_PASSWORD: "${APP_PASSWORD:?definissez APP_PASSWORD dans .env}"
       ALLOWED_NETWORKS: "${ALLOWED_NETWORKS:-}"
+      # HTTPS local : adresse(s) fixe(s) du serveur ; certificats dans data/tls
+      TLS_HOSTS: "${TLS_HOSTS:-}"
       # Sauvegardes quotidiennes gardées dans data/sauvegardes (0 = désactivé)
       BACKUP_KEEP: "${BACKUP_KEEP:-30}"
       BACKUP_COPY_DIR: "${BACKUP_COPY_DIR:-}"

@@ -34,8 +34,37 @@ Ouvre l'adresse de l'application dans le navigateur du téléphone, puis :
 Servie en HTTP sur le réseau local, l'application s'installe comme un raccourci
 avec son icône. Le mode hors connexion (page d'explication quand le téléphone
 n'est pas sur le Wi-Fi de la maison) ne s'active qu'en HTTPS ou sur `localhost` :
-c'est une règle des navigateurs. Aucune donnée n'est jamais gardée sur le
-téléphone.
+c'est une règle des navigateurs, d'où le HTTPS local ci-dessous. Aucune donnée
+n'est jamais gardée sur le téléphone.
+
+## HTTPS sur le réseau local
+
+Sur un serveur à adresse fixe, indique cette adresse dans `.env`, puis relance :
+
+```bash
+TLS_HOSTS=192.168.1.50            # IP fixe du serveur (et son nom local, s'il en a un)
+docker compose up -d
+```
+
+Au démarrage, l'application génère elle-même ses certificats dans `data/tls`,
+sans service extérieur :
+
+- une **autorité locale**, valable 10 ans, à installer **une fois** sur chaque
+  appareil. Elle est limitée aux adresses de `TLS_HOSTS` : même copiée, elle ne
+  permettrait pas d'usurper un autre site sur tes appareils ;
+- un **certificat serveur** signé par cette autorité, renouvelé tout seul avant
+  son expiration (rien à refaire sur les appareils).
+
+Le même port sert alors l'application en HTTPS ; une adresse en `http://` y est
+redirigée. Pour installer l'autorité sur un nouvel appareil, ouvre
+`http://<ip-du-serveur>:3003/certificat` (accessible sans connexion) : la page
+propose le fichier et les étapes pour Android, iPhone, Windows, Linux, Mac et
+Firefox. Ensuite, ajoute de nouveau l'application à l'écran d'accueil depuis
+l'adresse en `https://`.
+
+Changer `TLS_HOSTS` crée une nouvelle autorité, à réinstaller sur les appareils.
+`data/tls/ca.key` est la clé de l'autorité : elle est incluse dans le dossier
+`data`, ne la partage pas.
 
 ## Données et sauvegarde
 
@@ -178,6 +207,8 @@ Une sauvegarde est faite juste avant, et l'import s'annule comme un relevé
   signé, 5 essais au plus par période de 5 minutes.
 - Aucune ressource externe : polices et icônes sont servies par l'application.
 - Conteneur non root, système de fichiers en lecture seule.
+- **HTTPS local** facultatif (`TLS_HOSTS`), avec cookie de session `Secure`.
+  Le protocole est fixé par le serveur, jamais par un en-tête du client.
 - N'ouvre pas le port 3003 sur ta box (pas de redirection de port).
 
 ## Développement
@@ -207,4 +238,4 @@ Les montants sont stockés en centimes.
 | 8. Copie externe | Copie des sauvegardes vers un NAS ou un autre disque | ✅ |
 | 9. Historique Excel | Import du classeur de suivi : catégories, prévus, transactions | ✅ |
 | 10. Objectifs et alertes | Objectifs d'épargne en enveloppes, alertes de budget | ✅ |
-| 11. HTTPS local | Certificat généré en local, application installable complète | ⏳ |
+| 11. HTTPS local | Certificat généré en local, application installable complète | ✅ |

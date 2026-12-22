@@ -9,7 +9,7 @@
 	let { children, data }: LayoutProps = $props();
 	let moreOpen = $state(false);
 
-	const bare = $derived(page.url.pathname === '/login');
+	const bare = $derived(page.url.pathname === '/login' || page.url.pathname === '/certificat');
 	const mainNav = NAV.filter((n) => MOBILE_MAIN.includes(n.href));
 	const moreNav = NAV.filter((n) => !MOBILE_MAIN.includes(n.href));
 	const moreActive = $derived(moreNav.some((n) => isActive(page.url.pathname, n.href)));
