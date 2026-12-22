@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
+import { startAutoBackup } from '#lib/server/backup.ts';
 import { initDatabase } from '#lib/server/db/index.ts';
 import {
 	authEnabled,
@@ -10,6 +11,7 @@ import {
 
 export const init: ServerInit = () => {
 	initDatabase();
+	startAutoBackup();
 };
 
 const PUBLIC_PATHS = ['/login', '/health'];

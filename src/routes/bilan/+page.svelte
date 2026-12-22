@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChartColumn, ChevronLeft, ChevronRight, Plus } from '@lucide/svelte';
+	import { ChartColumn, ChevronLeft, ChevronRight, Download, Plus } from '@lucide/svelte';
 	import CategoryIcon from '#lib/components/CategoryIcon.svelte';
 	import ColumnChart from '#lib/components/ColumnChart.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -27,6 +27,9 @@
 	<span class="min-w-16 text-center font-semibold">{data.year}</span>
 	<a href="/bilan?annee={data.year + 1}" class="btn-ghost px-2.5" aria-label="Année suivante" data-sveltekit-reset="false"><ChevronRight class="size-5" /></a>
 	{#if data.year !== thisYear}<a href="/bilan" class="btn-ghost px-3 py-1.5 text-sm" data-sveltekit-reset="false">Cette année</a>{/if}
+	{#if s.hasBudgetAccounts && s.monthsElapsed}
+		<a href="/bilan/export?annee={data.year}" download class="btn-ghost ml-auto border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700" title="Exporter le bilan {data.year} en CSV"><Download class="size-4" /> CSV</a>
+	{/if}
 </div>
 
 {#if !s.hasBudgetAccounts}

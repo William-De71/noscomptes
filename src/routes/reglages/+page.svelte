@@ -6,7 +6,7 @@
 		{ href: '/reglages/comptes', icon: Landmark, title: 'Comptes', text: 'Comptes courants, joint, livrets, épargne salariale' },
 		{ href: '/reglages/categories', icon: Tags, title: 'Catégories et budgets', text: 'Revenus, dépenses, frais fixes, crédits, budget prévu par défaut' },
 		{ href: '/reglages/regles', icon: Wand2, title: 'Règles d’import', text: 'Catégorisation automatique des relevés importés' },
-		{ href: null, icon: DatabaseBackup, title: 'Sauvegarde et export', text: 'Sauvegarde de la base, export CSV (phase 8)' }
+		{ href: '/reglages/sauvegarde', icon: DatabaseBackup, title: 'Sauvegarde et export', text: 'Sauvegardes automatiques de la base, export CSV' }
 	];
 </script>
 

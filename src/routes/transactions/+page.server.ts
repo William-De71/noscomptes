@@ -1,23 +1,9 @@
-import { intId } from '#lib/server/forms.ts';
 import { listAccounts } from '#lib/server/accounts.ts';
-import { activeCategories, listTransactions, type TxFilters, type TxKind } from '#lib/server/transactions.ts';
-import { currentMonth } from '#lib/format.ts';
+import { activeCategories, listTransactions, parseTxFilters } from '#lib/server/transactions.ts';
 import type { PageServerLoad } from './$types';
 
-const KINDS: TxKind[] = ['depense', 'revenu', 'virement'];
-
 export const load: PageServerLoad = ({ url }) => {
-	const p = url.searchParams;
-	const mois = p.get('mois');
-	const kind = p.get('type') as TxKind;
-
-	const filters: TxFilters = {
-		month: mois === 'tout' ? null : mois && /^\d{4}-\d{2}$/.test(mois) ? mois : currentMonth(),
-		accountId: intId(p.get('compte')),
-		categoryId: p.get('categorie') === 'sans' ? 'sans' : intId(p.get('categorie')),
-		kind: KINDS.includes(kind) ? kind : null,
-		q: (p.get('q') ?? '').trim().slice(0, 100)
-	};
+	const filters = parseTxFilters(url.searchParams);
 
 	let rows = listTransactions(filters);
 	// Sans filtre de compte, un virement n'est affiché qu'une fois (sa ligne de départ)

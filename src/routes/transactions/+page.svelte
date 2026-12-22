@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { ArrowLeftRight, ChevronLeft, ChevronRight, Plus, Search, SearchX, SlidersHorizontal, X } from '@lucide/svelte';
+	import { ArrowLeftRight, ChevronLeft, ChevronRight, Download, Plus, Search, SearchX, SlidersHorizontal, X } from '@lucide/svelte';
 	import AccountIcon from '#lib/components/AccountIcon.svelte';
 	import CategoryIcon from '#lib/components/CategoryIcon.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -52,6 +52,9 @@
 
 <PageHeader title={data.account ? data.account.name : 'Transactions'} subtitle={data.account ? `Solde actuel : ${formatMoney(data.account.balance)}` : undefined}>
 	{#snippet actions()}
+		{#if data.rows.length}
+			<a href="/transactions/export{page.url.search}" download class="btn-ghost border border-slate-300 dark:border-slate-700" title="Exporter les transactions affichées en CSV"><Download class="size-4" /> CSV</a>
+		{/if}
 		<a href={newHref} class="btn-primary hidden lg:inline-flex"><Plus class="size-4" /> Ajouter</a>
 	{/snippet}
 </PageHeader>

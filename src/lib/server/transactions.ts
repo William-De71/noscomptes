@@ -6,6 +6,8 @@ import { and, asc, desc, eq, inArray, like, ne, or, sql, type SQL } from 'drizzl
 import { alias } from 'drizzle-orm/sqlite-core';
 import { db } from './db/index.ts';
 import { accounts, categories, transactions } from './db/schema.ts';
+import { currentMonth } from '#lib/format.ts';
+import { intId } from './forms.ts';
 
 export type TxKind = 'depense' | 'revenu' | 'virement';
 
@@ -17,7 +19,27 @@ export type TxFilters = {
 	categoryId: number | 'sans' | null;
 	kind: TxKind | null;
 	q: string;
+	/** 'YYYY' : toute une année (pour l'export), quand month est null */
+	year?: string | null;
 };
+
+const KINDS: TxKind[] = ['depense', 'revenu', 'virement'];
+
+/** Filtres de la liste des transactions, lus dans l'adresse (?mois, ?compte, ?categorie, ?type, ?q, ?annee). */
+export function parseTxFilters(p: URLSearchParams): TxFilters {
+	const mois = p.get('mois');
+	const annee = p.get('annee');
+	const kind = p.get('type') as TxKind;
+	const year = annee && /^\d{4}$/.test(annee) ? annee : null;
+	return {
+		month: mois === 'tout' || (year && !mois) ? null : mois && /^\d{4}-\d{2}$/.test(mois) ? mois : currentMonth(),
+		year,
+		accountId: intId(p.get('compte')),
+		categoryId: p.get('categorie') === 'sans' ? 'sans' : intId(p.get('categorie')),
+		kind: KINDS.includes(kind) ? kind : null,
+		q: (p.get('q') ?? '').trim().slice(0, 100)
+	};
+}
 
 const other = alias(transactions, 'other');
 const otherAccount = alias(accounts, 'other_account');
@@ -25,6 +47,7 @@ const otherAccount = alias(accounts, 'other_account');
 export function listTransactions(f: TxFilters, limit = 1000) {
 	const where: SQL[] = [];
 	if (f.month) where.push(like(transactions.date, `${f.month}-%`));
+	else if (f.year) where.push(like(transactions.date, `${f.year}-%`));
 	if (f.accountId) where.push(eq(transactions.accountId, f.accountId));
 	if (f.categoryId === 'sans') where.push(sql`${transactions.categoryId} is null and ${transactions.transferId} is null`);
 	else if (f.categoryId) where.push(eq(transactions.categoryId, f.categoryId));

@@ -23,14 +23,50 @@ Ensuite, ouvre `http://<ip-du-pc>:3003` depuis le PC ou le téléphone
 | `docker compose up -d --build` | Mettre à jour après une modification du code |
 | `docker compose down` | Arrêter |
 
+## Installer sur le téléphone
+
+Ouvre l'adresse de l'application dans le navigateur du téléphone, puis :
+
+- **iPhone (Safari)** : bouton Partager › « Sur l'écran d'accueil ». L'application
+  s'ouvre ensuite en plein écran, comme une application installée.
+- **Android (Chrome)** : menu ⋮ › « Ajouter à l'écran d'accueil ».
+
+Servie en HTTP sur le réseau local, l'application s'installe comme un raccourci
+avec son icône. Le mode hors connexion (page d'explication quand le téléphone
+n'est pas sur le Wi-Fi de la maison) ne s'active qu'en HTTPS ou sur `localhost` :
+c'est une règle des navigateurs. Aucune donnée n'est jamais gardée sur le
+téléphone.
+
 ## Données et sauvegarde
 
 Toutes les données sont dans un seul fichier : `data/budget.db` (SQLite).
-Pour sauvegarder à chaud, sans arrêter l'application :
+
+- **Sauvegarde automatique** : une copie complète chaque jour dans
+  `data/sauvegardes/`, les 30 dernières sont gardées (`BACKUP_KEEP` dans `.env`,
+  `0` pour désactiver).
+- **Réglages › Sauvegarde et export** : sauvegarder à la demande, télécharger ou
+  supprimer une sauvegarde, exporter les transactions en CSV.
+- Les sauvegardes sont sur le même disque que la base : copie régulièrement
+  `data/sauvegardes/` ailleurs (clé USB, NAS, autre disque).
+
+**Restaurer une sauvegarde :**
 
 ```bash
-sqlite3 data/budget.db ".backup 'budget-$(date +%F).db'"
+docker compose down
+mv data/budget.db data/budget.db.ancien && rm -f data/budget.db-wal data/budget.db-shm
+cp data/sauvegardes/budget-AAAA-MM-JJ_HHMMSS-auto.db data/budget.db
+docker compose up -d
 ```
+
+## Export CSV
+
+Fichiers lisibles par Excel et LibreOffice (séparateur `;`, virgule décimale,
+dates jj/mm/aaaa) :
+
+- **Transactions** : bouton « CSV » de la liste (avec les filtres affichés), ou
+  Réglages › Sauvegarde et export (par compte et par année). Un fichier exporté
+  peut être réimporté par la page Import.
+- **Bilan annuel** : bouton « CSV » de la page Bilan.
 
 ## Import des relevés
 
@@ -90,4 +126,4 @@ Les montants sont stockés en centimes.
 | 4. Budget et échéances | Prévu / réel par mois, frais fixes et crédits à cocher, report du solde | ✅ |
 | 5. Import | Relevés bancaires OFX / QIF / CSV, doublons, rapprochement, règles de catégorisation | ✅ |
 | 6. Tableaux de bord | Épargne (valorisations PEE/PER), bilan annuel, graphiques | ✅ |
-| 7. Finitions | Sauvegarde automatique, export CSV, PWA (icône sur l'écran d'accueil) | ⏳ |
+| 7. Finitions | Sauvegarde automatique, export CSV, PWA (icône sur l'écran d'accueil) | ✅ |

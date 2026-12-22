@@ -7,7 +7,7 @@ import { DATABASE_PATH, MIGRATIONS_DIR } from '$app/env/private';
 import * as schema from './schema';
 import { seedIfEmpty } from './seed';
 
-const dbPath = resolve(DATABASE_PATH);
+export const dbPath = resolve(DATABASE_PATH);
 mkdirSync(dirname(dbPath), { recursive: true });
 
 export const sqlite = new Database(dbPath);
