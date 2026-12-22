@@ -89,6 +89,11 @@
 								<div><dt class="text-slate-500 dark:text-slate-400">Intérêts / an</dt><dd class="mt-0.5 font-medium">{interest(a) !== null ? `≈ ${formatMoney(interest(a)!)}` : '—'}</dd></div>
 								<div><dt class="text-slate-500 dark:text-slate-400">Versé en {data.year}</dt><dd class="mt-0.5 font-medium">{formatSigned(a.deposits)}</dd></div>
 							</dl>
+							{#if data.goals[a.id]}
+								<p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+									{data.goals[a.id].count} objectif{data.goals[a.id].count > 1 ? 's' : ''} · {formatMoney(data.goals[a.id].allocated)} affectés, {formatMoney(Math.max(0, a.value - data.goals[a.id].allocated))} libres
+								</p>
+							{/if}
 						{:else}
 							<dl class="mt-4 grid grid-cols-3 gap-2 text-xs">
 								<div><dt class="text-slate-500 dark:text-slate-400">Versements</dt><dd class="mt-0.5 font-medium">{formatMoney(a.balance)}</dd></div>

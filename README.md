@@ -152,6 +152,23 @@ Une sauvegarde est faite juste avant, et l'import s'annule comme un relevé
   graphique mois par mois, principaux postes de dépense et tableau détaillé.
   Les chiffres reprennent exactement ceux de la page Budget.
 
+## Objectifs et alertes
+
+- **Objectifs d'épargne** : des enveloppes dans un compte. Un même livret
+  porte plusieurs objectifs (vacances, voiture, précaution…) ; chacun a son
+  montant visé, une date facultative et, si on veut, un versement mensuel
+  automatique. L'argent ne bouge pas : affecter un montant le réserve pour
+  l'objectif, dans la limite du solde encore libre du compte. La page indique
+  la répartition du solde, le rythme nécessaire pour tenir la date et si
+  l'objectif est en avance ou en retard. Un objectif terminé libère son
+  enveloppe.
+- **Alertes**, calculées à partir des données : découvert, solde sous le
+  seuil choisi pour le compte, solde prévu après les échéances du mois,
+  échéances en retard, budgets dépassés, objectifs en retard ou atteints,
+  enveloppes plus remplies que le compte, livret au plafond, épargne
+  salariale bientôt disponible. Un badge dans le menu compte celles à traiter ;
+  une alerte masquée revient si la situation change.
+
 ## Sécurité
 
 - **Filtre réseau** : seules les adresses privées (10.x, 172.16-31.x, 192.168.x,
@@ -189,5 +206,5 @@ Les montants sont stockés en centimes.
 | 7. Finitions | Sauvegarde automatique, export CSV, PWA (icône sur l'écran d'accueil) | ✅ |
 | 8. Copie externe | Copie des sauvegardes vers un NAS ou un autre disque | ✅ |
 | 9. Historique Excel | Import du classeur de suivi : catégories, prévus, transactions | ✅ |
-| 10. Objectifs et alertes | Objectifs d'épargne en enveloppes, alertes de budget | ⏳ |
+| 10. Objectifs et alertes | Objectifs d'épargne en enveloppes, alertes de budget | ✅ |
 | 11. HTTPS local | Certificat généré en local, application installable complète | ⏳ |

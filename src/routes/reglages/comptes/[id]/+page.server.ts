@@ -39,6 +39,7 @@ function readForm(data: FormData) {
 		interestRate: isLivret && rate ? Math.round(Number(rate) * 100) : null,
 		ceiling: isLivret ? amount(data, 'ceiling', 'Le plafond') : null,
 		unlockDate: type === 'epargne_salariale' ? date(data, 'unlockDate', 'La date de disponibilité') : null,
+		lowBalance: amount(data, 'lowBalance', 'Le seuil d’alerte'),
 		color: color(data, 'color', '#6366f1')
 	};
 }

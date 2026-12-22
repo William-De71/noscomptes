@@ -1,4 +1,5 @@
 import { listAccounts } from '#lib/server/accounts.ts';
+import { computeAlerts } from '#lib/server/alerts.ts';
 import { monthBudget } from '#lib/server/budget.ts';
 import { listRecurring, monthSchedule } from '#lib/server/recurring.ts';
 import { currentMonth, shiftMonth } from '#lib/format.ts';
@@ -6,7 +7,7 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
 	const accounts = listAccounts();
-	if (accounts.length === 0) return { accounts, recent: null, month: null, upcoming: null };
+	if (accounts.length === 0) return { accounts, recent: null, month: null, upcoming: null, alerts: [] };
 
 	const b = monthBudget(currentMonth());
 	const spending = b.groups.filter((g) => g.group === 'depense' || g.group === 'frais_fixe' || g.group === 'credit');
@@ -23,6 +24,7 @@ export const load: PageServerLoad = () => {
 
 	return {
 		accounts,
+		alerts: computeAlerts().alerts.slice(0, 3),
 		recent,
 		month: b.hasBudgetAccounts
 			? {

@@ -100,6 +100,13 @@
 			</div>
 		{/if}
 
+		<div>
+			<label class="label" for="lowBalance">Alerte si le solde passe sous (€)</label>
+			<input class="input" id="lowBalance" name="lowBalance" inputmode="decimal" value={toInput(a?.lowBalance)} placeholder="vide : seulement en cas de découvert" />
+			<p class="mt-1 text-xs text-slate-500">Prévient aussi quand les échéances du mois feront passer le compte sous ce seuil.</p>
+			<FieldError error={form?.error} field="lowBalance" />
+		</div>
+
 		<div class="sm:col-span-2">
 			<span class="label">Couleur</span>
 			<ColorPicker name="color" value={a?.color ?? '#6366f1'} />

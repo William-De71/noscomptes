@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CalendarCheck, ChartColumn, ChartPie, ChevronRight, Landmark, Plus } from '@lucide/svelte';
+	import { Bell, CalendarCheck, ChartColumn, ChartPie, ChevronRight, Landmark, Plus } from '@lucide/svelte';
 	import AccountIcon from '#lib/components/AccountIcon.svelte';
 	import ColumnChart from '#lib/components/ColumnChart.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -39,6 +39,23 @@
 			</div>
 		{/each}
 	</div>
+
+	{#if data.alerts.length}
+		<a href="/alertes" class="card mt-6 block p-4 transition hover:shadow-md sm:p-5">
+			<div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+				<Bell class="size-4" /> Alertes
+				<ChevronRight class="ml-auto size-4" />
+			</div>
+			<ul class="mt-2 space-y-1.5 text-sm">
+				{#each data.alerts as a (a.key)}
+					<li class="flex items-start gap-2">
+						<span class="mt-1.5 size-2 shrink-0 rounded-full {a.level === 'critique' ? 'bg-red-600' : a.level === 'attention' ? 'bg-amber-500' : a.level === 'bravo' ? 'bg-emerald-500' : 'bg-sky-500'}" aria-hidden="true"></span>
+						<span class="min-w-0"><span class="font-medium">{a.title}</span> <span class="text-slate-500 dark:text-slate-400">· {a.detail}</span></span>
+					</li>
+				{/each}
+			</ul>
+		</a>
+	{/if}
 
 	{#if data.month || data.upcoming}
 		<div class="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4">

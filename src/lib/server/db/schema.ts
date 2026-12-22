@@ -35,6 +35,8 @@ export const accounts = sqliteTable('accounts', {
 	ceiling: integer('ceiling'),
 	/** Épargne salariale : date de disponibilité (déblocage) */
 	unlockDate: text('unlock_date'),
+	/** Alerte quand le solde passe sous ce montant (centimes) ; vide = pas d'alerte (sauf découvert) */
+	lowBalance: integer('low_balance'),
 	color: text('color').notNull().default('#6366f1'),
 	sortOrder: integer('sort_order').notNull().default(0),
 	archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
@@ -197,6 +199,47 @@ export const settings = sqliteTable('settings', {
 	value: text('value').notNull()
 });
 
+/**
+ * Objectifs d'épargne : des enveloppes dans un compte (un même livret peut en
+ * porter plusieurs). Le montant mis de côté est la somme des mouvements.
+ */
+export const goals = sqliteTable('goals', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	name: text('name').notNull(),
+	accountId: integer('account_id')
+		.notNull()
+		.references(() => accounts.id, { onDelete: 'cascade' }),
+	/** Montant visé, en centimes */
+	target: integer('target').notNull(),
+	/** Date visée 'YYYY-MM-DD', facultative */
+	targetDate: text('target_date'),
+	/** Versement automatique dans l'enveloppe chaque mois (centimes, 0 = aucun) */
+	monthly: integer('monthly').notNull().default(0),
+	icon: text('icon').notNull().default('target'),
+	color: text('color').notNull().default('#10b981'),
+	archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+	createdAt: createdAt()
+});
+
+/** Mouvements d'une enveloppe : + affecter, − retirer ; « auto » = versement mensuel. */
+export const goalMoves = sqliteTable(
+	'goal_moves',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		goalId: integer('goal_id')
+			.notNull()
+			.references(() => goals.id, { onDelete: 'cascade' }),
+		date: text('date').notNull(),
+		amount: integer('amount').notNull(),
+		note: text('note').notNull().default(''),
+		/** Mois 'YYYY-MM' du versement automatique (un seul par mois et par objectif) */
+		autoMonth: text('auto_month'),
+		createdAt: createdAt()
+	},
+	(t) => [uniqueIndex('goal_moves_auto').on(t.goalId, t.autoMonth)]
+);
+
+export type Goal = typeof goals.$inferSelect;
 export type Account = typeof accounts.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;

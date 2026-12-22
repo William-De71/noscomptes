@@ -2,6 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { startAutoBackup } from '#lib/server/backup.ts';
 import { initDatabase } from '#lib/server/db/index.ts';
+import { runAutoMoves } from '#lib/server/goals.ts';
 import {
 	authEnabled,
 	isAllowedAddress,
@@ -12,6 +13,17 @@ import {
 export const init: ServerInit = () => {
 	initDatabase();
 	startAutoBackup();
+	// Versements mensuels automatiques des objectifs (rattrapés au démarrage, puis vérifiés toutes les heures)
+	const autoMoves = () => {
+		try {
+			const n = runAutoMoves();
+			if (n) console.log(`[noscomptes] objectifs : ${n} versement${n > 1 ? 's' : ''} mensuel${n > 1 ? 's' : ''} affecté${n > 1 ? 's' : ''}`);
+		} catch (e) {
+			console.error('[noscomptes] objectifs : versements mensuels impossibles', e);
+		}
+	};
+	autoMoves();
+	setInterval(autoMoves, 3_600_000).unref();
 };
 
 const PUBLIC_PATHS = ['/login', '/health'];

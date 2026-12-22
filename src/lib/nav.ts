@@ -1,5 +1,5 @@
 import {
-	ArrowLeftRight, CalendarCheck, ChartColumn, ChartPie, LayoutDashboard, PiggyBank, Settings, Upload
+	ArrowLeftRight, Bell, CalendarCheck, ChartColumn, ChartPie, Goal, LayoutDashboard, PiggyBank, Settings, Upload
 } from '@lucide/svelte';
 
 export const NAV = [
@@ -8,6 +8,8 @@ export const NAV = [
 	{ href: '/budget', label: 'Budget', icon: ChartPie },
 	{ href: '/echeances', label: 'Échéances', icon: CalendarCheck },
 	{ href: '/epargne', label: 'Épargne', icon: PiggyBank },
+	{ href: '/objectifs', label: 'Objectifs', icon: Goal },
+	{ href: '/alertes', label: 'Alertes', icon: Bell },
 	{ href: '/bilan', label: 'Bilan annuel', icon: ChartColumn },
 	{ href: '/import', label: 'Import', icon: Upload },
 	{ href: '/reglages', label: 'Réglages', icon: Settings }

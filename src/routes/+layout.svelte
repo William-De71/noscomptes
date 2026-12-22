@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { page } from '$app/state';
-	import { LogOut, Menu, Plus, Wallet, X } from '@lucide/svelte';
+	import { Bell, LogOut, Menu, Plus, Wallet, X } from '@lucide/svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import { isActive, MOBILE_MAIN, NAV } from '#lib/nav.ts';
 	import type { LayoutProps } from './$types';
@@ -54,6 +54,7 @@
 					>
 						<item.icon class="size-5" />
 						{item.label}
+						{#if item.href === '/alertes' && data.alerts}{@render badge(data.alerts)}{/if}
 					</a>
 				{/each}
 			</nav>
@@ -76,9 +77,15 @@
 				<span class="flex size-8 items-center justify-center rounded-lg bg-brand-600 text-white"><Wallet class="size-4" /></span>
 				<span class="font-semibold tracking-tight">Nos Comptes</span>
 			</a>
-			<button type="button" class="btn-ghost px-2.5 {moreActive ? 'text-brand-600 dark:text-brand-100' : ''}" onclick={() => (moreOpen = true)} aria-label="Plus de pages">
-				<Menu class="size-5" />
-			</button>
+			<div class="flex items-center">
+				<a href="/alertes" class="btn-ghost relative px-2.5 {isActive(page.url.pathname, '/alertes') ? 'text-brand-600 dark:text-brand-100' : ''}" aria-label={data.alerts ? `Alertes : ${data.alerts} à traiter` : 'Alertes'}>
+					<Bell class="size-5" />
+					{#if data.alerts}<span class="absolute top-0.5 right-0.5 flex min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-4 font-semibold text-white">{data.alerts}</span>{/if}
+				</a>
+				<button type="button" class="btn-ghost px-2.5 {moreActive ? 'text-brand-600 dark:text-brand-100' : ''}" onclick={() => (moreOpen = true)} aria-label="Plus de pages">
+					<Menu class="size-5" />
+				</button>
+			</div>
 		</header>
 
 		<!-- Contenu -->
@@ -117,6 +124,7 @@
 					{#each moreNav as item (item.href)}
 						<a href={item.href} class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 {isActive(page.url.pathname, item.href) ? 'text-brand-600 dark:text-brand-100' : ''}">
 							<item.icon class="size-5" />{item.label}
+							{#if item.href === '/alertes' && data.alerts}{@render badge(data.alerts)}{/if}
 						</a>
 					{/each}
 					<div class="mt-2 border-t border-slate-200 pt-2 dark:border-slate-800">
@@ -132,6 +140,10 @@
 		{/if}
 	</div>
 {/if}
+
+{#snippet badge(n: number)}
+	<span class="ml-auto rounded-full bg-red-600 px-1.5 text-xs leading-5 font-semibold text-white" aria-label="{n} à traiter">{n}</span>
+{/snippet}
 
 {#snippet tab(href: string, label: string, Icon: typeof NAV[number]['icon'], active: boolean)}
 	<a {href} class="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium {active ? 'text-brand-600 dark:text-brand-100' : 'text-slate-500 dark:text-slate-400'}" aria-current={active ? 'page' : undefined}>
