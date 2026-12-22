@@ -46,8 +46,9 @@ Toutes les données sont dans un seul fichier : `data/noscomptes.db` (SQLite).
   `0` pour désactiver).
 - **Réglages › Sauvegarde et export** : sauvegarder à la demande, télécharger ou
   supprimer une sauvegarde, exporter les transactions en CSV.
-- Les sauvegardes sont sur le même disque que la base : copie régulièrement
-  `data/sauvegardes/` ailleurs (clé USB, NAS, autre disque).
+- **Copie externe** (facultative) : chaque sauvegarde est aussi copiée sur un
+  NAS ou un autre disque, voir ci-dessous. Sans elle, les sauvegardes restent
+  sur le même disque que la base.
 
 **Restaurer une sauvegarde :**
 
@@ -57,6 +58,41 @@ mv data/noscomptes.db data/noscomptes.db.ancien && rm -f data/noscomptes.db-wal 
 cp data/sauvegardes/noscomptes-AAAA-MM-JJ_HHMMSS-auto.db data/noscomptes.db
 docker compose up -d
 ```
+
+### Copie sur un NAS ou un autre disque
+
+1. Monte le partage sur le serveur (NFS, SMB ou disque USB), par exemple dans
+   `/mnt/nas/noscomptes`, de façon permanente (`/etc/fstab` ou unité systemd).
+2. Donne l'écriture à l'utilisateur du conteneur (uid **1000**) : droits du
+   dossier, ou options du partage (`uid=1000,gid=1000` pour SMB, utilisateur
+   correspondant côté NAS pour NFS).
+3. Crée dans ce dossier un fichier vide nommé `.noscomptes-copie` :
+
+   ```bash
+   touch /mnt/nas/noscomptes/.noscomptes-copie
+   ```
+
+   Ce témoin prouve que le partage est bien monté : sans lui, aucune copie n'est
+   faite, pour ne pas remplir en silence un dossier vide du serveur quand le NAS
+   est absent.
+4. Dans `compose.yaml`, décommente la ligne `- /mnt/nas/noscomptes:/copie` ; dans
+   `.env`, ajoute `BACKUP_COPY_DIR=/copie`. Puis `docker compose up -d`.
+5. Vérifie dans **Réglages › Sauvegarde et export** : « Copier maintenant »,
+   puis « Dernière copie réussie ».
+
+Fonctionnement :
+
+- Après chaque sauvegarde, et toutes les heures, les sauvegardes absentes du
+  dossier y sont copiées : un NAS éteint quelques jours est rattrapé
+  automatiquement.
+- Les `BACKUP_COPY_KEEP` (90) dernières sauvegardes automatiques sont gardées
+  dans la copie ; les sauvegardes manuelles ne sont jamais supprimées.
+- Un NAS qui ne répond plus n'a aucun effet sur l'application : la copie
+  abandonne au bout d'un délai et l'échec s'affiche dans les Réglages
+  (avertissement aussi si la dernière copie réussie date de plus de 3 jours).
+- **SELinux** (Fedora, RHEL…) : pas de `:Z` sur un partage réseau ; autorise
+  plutôt les conteneurs à y écrire, une fois pour toutes :
+  `sudo setsebool -P virt_use_nfs 1` (NFS) ou `virt_use_samba 1` (SMB).
 
 ## Export CSV
 
@@ -127,3 +163,7 @@ Les montants sont stockés en centimes.
 | 5. Import | Relevés bancaires OFX / QIF / CSV, doublons, rapprochement, règles de catégorisation | ✅ |
 | 6. Tableaux de bord | Épargne (valorisations PEE/PER), bilan annuel, graphiques | ✅ |
 | 7. Finitions | Sauvegarde automatique, export CSV, PWA (icône sur l'écran d'accueil) | ✅ |
+| 8. Copie externe | Copie des sauvegardes vers un NAS ou un autre disque | ✅ |
+| 9. Historique Excel | Import du classeur de suivi : catégories, prévus, transactions | ⏳ |
+| 10. Objectifs et alertes | Objectifs d'épargne en enveloppes, alertes de budget | ⏳ |
+| 11. HTTPS local | Certificat généré en local, application installable complète | ⏳ |

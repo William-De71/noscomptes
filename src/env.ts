@@ -32,6 +32,18 @@ export const variables = defineEnvVars({
 			return n;
 		}
 	},
+	BACKUP_COPY_DIR: {
+		description: 'Dossier de copie des sauvegardes (NAS, disque…), monté dans le conteneur. Vide : pas de copie.',
+		schema: optional
+	},
+	BACKUP_COPY_KEEP: {
+		description: 'Nombre de sauvegardes automatiques gardées dans le dossier de copie (défaut : 90)',
+		schema: (v) => {
+			const n = v === undefined || v === '' ? 90 : Number(v);
+			if (!Number.isInteger(n) || n < 1) throw new Error('BACKUP_COPY_KEEP doit être un entier supérieur ou égal à 1');
+			return n;
+		}
+	},
 	ALLOWED_NETWORKS: {
 		description: 'Réseaux autorisés (CIDR séparés par des virgules). Défaut : réseaux privés.',
 		schema: optional

@@ -10,11 +10,17 @@ services:
     volumes:
       # Base SQLite (noscomptes.db) et sauvegardes automatiques (sauvegardes/).
       - ./data:/data:Z  # :Z = étiquette SELinux (Fedora)
+      # Copie externe des sauvegardes (NAS, disque USB…) : décommenter, mettre
+      # à gauche le dossier du serveur, et BACKUP_COPY_DIR=/copie dans .env.
+      # Pas de :Z sur un partage réseau (voir le README).
+      # - /mnt/nas/noscomptes:/copie
     environment:
       APP_PASSWORD: "${APP_PASSWORD:?definissez APP_PASSWORD dans .env}"
       ALLOWED_NETWORKS: "${ALLOWED_NETWORKS:-}"
       # Sauvegardes quotidiennes gardées dans data/sauvegardes (0 = désactivé)
       BACKUP_KEEP: "${BACKUP_KEEP:-30}"
+      BACKUP_COPY_DIR: "${BACKUP_COPY_DIR:-}"
+      BACKUP_COPY_KEEP: "${BACKUP_COPY_KEEP:-90}"
       TZ: "${TZ:-Europe/Paris}"
       # Taille maximale d'un relevé importé
       BODY_SIZE_LIMIT: "10M"

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DatabaseBackup, Download, FileSpreadsheet, Save, Trash } from '@lucide/svelte';
+	import { CircleAlert, CircleCheck, CloudUpload, DatabaseBackup, Download, FileSpreadsheet, HardDrive, Save, Trash } from '@lucide/svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { confirmed, enhanced } from '#lib/forms.ts';
 	import { currentMonth } from '#lib/format.ts';
@@ -11,6 +11,11 @@
 	const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} Ko` : `${(bytes / 1024 / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`);
 	const lastAuto = $derived(data.backups.find((b) => b.kind === 'auto'));
 	let saving = $state(false);
+	let copying = $state(false);
+
+	const copy = $derived(data.copy);
+	// Une copie qui date de plus de 3 jours mérite d'être signalée
+	const stale = $derived(!!copy?.status.success && Date.now() - new Date(copy.status.success).getTime() > 3 * 86_400_000);
 </script>
 
 <PageHeader title="Sauvegarde et export" back="/reglages" />
@@ -24,7 +29,7 @@
 		{:else}
 			La sauvegarde automatique est désactivée (BACKUP_KEEP=0).
 		{/if}
-		Elles sont rangées dans le dossier <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">{data.folder}</code> des données : copie-le de temps en temps sur un autre disque.
+		Elles sont rangées dans le dossier <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">{data.folder}</code> des données{data.copy ? ', et copiées dans le dossier externe ci-dessous.' : ' : configure une copie externe (plus bas) pour les mettre à l’abri sur un autre disque.'}
 	</p>
 
 	<form
@@ -63,6 +68,57 @@
 			{/each}
 		</div>
 		<p class="mt-3 px-1 text-xs text-slate-500 dark:text-slate-400">Pour restaurer une sauvegarde, suis la procédure du README (arrêt du conteneur, remplacement du fichier noscomptes.db).</p>
+	{/if}
+</section>
+
+<section class="mt-8">
+	<h2 class="mb-1 px-1 font-semibold">Copie externe</h2>
+	{#if !copy}
+		<div class="card flex gap-3 p-4 text-sm text-slate-600 dark:text-slate-300">
+			<HardDrive class="mt-0.5 size-5 shrink-0 text-slate-400" />
+			<p>
+				Aucune copie externe n’est configurée : les sauvegardes restent sur le même disque que la base. Pour les copier aussi sur un NAS ou un autre disque, monte un dossier dans le conteneur et indique-le dans
+				<code class="rounded bg-slate-100 px-1 dark:bg-slate-800">BACKUP_COPY_DIR</code> (voir le README).
+			</p>
+		</div>
+	{:else}
+		<p class="mb-3 px-1 text-sm text-slate-500 dark:text-slate-400">
+			Chaque sauvegarde est copiée dans <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">{copy.dir}</code> ; les {copy.keep} dernières sauvegardes automatiques y sont gardées, les manuelles restent jusqu’à ce que tu les supprimes.
+		</p>
+		<div class="card p-4 text-sm">
+			{#if copy.status.error}
+				<p class="flex gap-2 text-red-700 dark:text-red-400" role="alert"><CircleAlert class="mt-0.5 size-4 shrink-0" /> <span>Dernière tentative ({when.format(new Date(copy.status.attempt!))}) : {copy.status.error}.</span></p>
+				{#if copy.status.error.includes(copy.marker)}
+					<p class="mt-2 text-slate-500 dark:text-slate-400">
+						Une fois le dossier monté, crée-y un fichier vide nommé <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">{copy.marker}</code> : il prouve que la copie part bien sur le NAS et pas dans un dossier vide du serveur.
+					</p>
+				{/if}
+			{:else if copy.status.success}
+				<p class="flex gap-2 {stale ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}">
+					{#if stale}<CircleAlert class="mt-0.5 size-4 shrink-0" />{:else}<CircleCheck class="mt-0.5 size-4 shrink-0" />{/if}
+					<span>Dernière copie réussie : {when.format(new Date(copy.status.success))}{stale ? ' (il y a plus de 3 jours)' : ''}.</span>
+				</p>
+			{:else}
+				<p class="text-slate-500 dark:text-slate-400">Aucune copie pour l’instant : la première aura lieu à la prochaine sauvegarde.</p>
+			{/if}
+			{#if copy.status.success}<p class="mt-1 text-slate-500 dark:text-slate-400">{copy.status.count} sauvegarde{copy.status.count > 1 ? 's' : ''} dans le dossier de copie.</p>{/if}
+		</div>
+		<form
+			method="POST"
+			action="?/copier"
+			class="mt-3"
+			{@attach enhanced(() => {
+				copying = true;
+				return async ({ update }) => {
+					await update();
+					copying = false;
+				};
+			})}
+		>
+			<button class="btn-ghost border border-slate-300 dark:border-slate-700" disabled={copying}><CloudUpload class="size-4" /> {copying ? 'Copie…' : 'Copier maintenant'}</button>
+		</form>
+		{#if form && 'copyMessage' in form}<p class="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">{form.copyMessage}</p>{/if}
+		{#if form && 'copied' in form}<p class="mt-2 text-sm text-emerald-700 dark:text-emerald-400" role="status">{form.copied ? `${form.copied} sauvegarde${form.copied > 1 ? 's' : ''} copiée${form.copied > 1 ? 's' : ''}.` : 'Tout est déjà copié.'}</p>{/if}
 	{/if}
 </section>
 
