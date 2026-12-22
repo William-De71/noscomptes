@@ -16,7 +16,10 @@ export const load: PageServerLoad = ({ url }) => {
 	const n = (k: string) => Number(p.get(k) ?? 0) || 0;
 	return {
 		imports: list.map((i) => ({ ...i, canUndo: latest.has(i.id) })),
-		result: p.has('ajoutees')
+		excel: p.has('excel')
+			? { added: n('ajoutees'), categorized: n('categorisees'), transfers: n('virements'), unmatched: n('sanscontrepartie'), unchanged: n('inchangees'), budgets: n('budgets'), recurring: n('echeances'), categories: n('categories') }
+			: null,
+		result: p.has('ajoutees') && !p.has('excel')
 			? { added: n('ajoutees'), linked: n('rapprochees'), skipped: n('doublons'), ignored: n('ignorees'), adjusted: p.get('solde') }
 			: null
 	};
@@ -28,8 +31,11 @@ export const actions: Actions = {
 		const file = data.get('file');
 		if (!(file instanceof File) || file.size === 0) return fail(400, { error: 'Choisis un fichier de relevé.' });
 		if (file.size > MAX_SIZE) return fail(400, { error: 'Fichier trop volumineux (10 Mo maximum).' });
-		const token = stageFile(new Uint8Array(await file.arrayBuffer()), file.name);
-		redirect(303, `/import/apercu?jeton=${token}`);
+		const bytes = new Uint8Array(await file.arrayBuffer());
+		const token = stageFile(bytes, file.name);
+		// Classeur Excel (archive ZIP « PK… ») : assistant d'import de l'historique
+		const isXlsx = /\.xls[xm]$/i.test(file.name) || (bytes[0] === 0x50 && bytes[1] === 0x4b);
+		redirect(303, isXlsx ? `/import/excel?jeton=${token}` : `/import/apercu?jeton=${token}`);
 	},
 
 	annuler: async ({ request }) => {

@@ -9,7 +9,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { and, desc, eq, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { db } from '../db/index.ts';
-import { accounts, categories, imports, transactions } from '../db/schema.ts';
+import { accounts, categories, imports, recurring, rules, transactions } from '../db/schema.ts';
+import { undoExcelChanges } from './excel.ts';
 import { dueDate, isDue, listRecurring } from '../recurring.ts';
 import { ruleMatcher, saveRule } from '../rules.ts';
 import { labelKey, normalize, parseStatement, type CsvMapping, type ParsedRow, type ParseResult } from './parse.ts';
@@ -322,9 +323,19 @@ export function undoImport(id: number) {
 	const imp = db.select().from(imports).where(eq(imports.id, id)).get();
 	if (!imp) return false;
 	db.transaction((t) => {
+		// Import Excel : catégories appliquées, virements, budgets, échéances…
+		const created = imp.undo ? undoExcelChanges(t, imp.undo) : [];
 		t.delete(transactions).where(eq(transactions.importId, id)).run();
 		if (imp.balanceBefore !== null && imp.initialDateBefore)
 			t.update(accounts).set({ initialBalance: imp.balanceBefore, initialDate: imp.initialDateBefore }).where(eq(accounts.id, imp.accountId)).run();
+		// Catégories créées par l'import : supprimées si plus rien ne les utilise
+		for (const categoryId of created) {
+			const used =
+				t.select({ id: transactions.id }).from(transactions).where(eq(transactions.categoryId, categoryId)).limit(1).get() ??
+				t.select({ id: recurring.id }).from(recurring).where(eq(recurring.categoryId, categoryId)).limit(1).get() ??
+				t.select({ id: rules.id }).from(rules).where(eq(rules.categoryId, categoryId)).limit(1).get();
+			if (!used) t.delete(categories).where(eq(categories.id, categoryId)).run();
+		}
 		t.delete(imports).where(eq(imports.id, id)).run();
 	});
 	return true;

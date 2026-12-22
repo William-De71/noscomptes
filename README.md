@@ -118,6 +118,30 @@ automatiquement, corrigeables dans l'aperçu).
 - Le dernier import d'un compte peut être annulé (opérations et solde de départ).
 - Le fichier envoyé n'est gardé qu'en mémoire, deux heures au plus, le temps de l'aperçu.
 
+### Historique Excel
+
+Un classeur de suivi de budget mensuel (`.xlsx`, une feuille par mois avec une
+« liste des transactions » et des tableaux prévu / réel) s'importe depuis la
+même page, sur un compte au choix. **Importe d'abord les relevés de la banque**
+de la période : l'assistant s'appuie dessus.
+
+1. **Catégories** : chaque catégorie du classeur est reliée à une catégorie de
+   l'application (proposée d'après son nom), à un virement vers un compte
+   (versements sur un livret), ou créée. Les choix sont retenus pour les
+   classeurs des autres années.
+2. **Transactions** : une ligne qui correspond à une opération du compte (même
+   montant, ou montant très proche, à 5 jours près) n'est pas recréée :
+   l'opération de la banque reçoit sa catégorie, ou devient un virement si
+   l'opération correspondante est trouvée sur le livret. Les lignes sans
+   équivalent sur une période couverte par les relevés ne sont pas cochées :
+   le solde du compte reste celui de la banque.
+3. **Prévus** : les montants prévus deviennent les budgets de chaque mois, et
+   les frais fixes et crédits avec un jour d'échéance peuvent devenir des
+   échéances.
+
+Une sauvegarde est faite juste avant, et l'import s'annule comme un relevé
+(catégories appliquées, budgets, échéances et catégories créées compris).
+
 ## Épargne et bilan
 
 - **Épargne** : livrets (plafond, taux, intérêts estimés) et épargne salariale.
@@ -164,6 +188,6 @@ Les montants sont stockés en centimes.
 | 6. Tableaux de bord | Épargne (valorisations PEE/PER), bilan annuel, graphiques | ✅ |
 | 7. Finitions | Sauvegarde automatique, export CSV, PWA (icône sur l'écran d'accueil) | ✅ |
 | 8. Copie externe | Copie des sauvegardes vers un NAS ou un autre disque | ✅ |
-| 9. Historique Excel | Import du classeur de suivi : catégories, prévus, transactions | ⏳ |
+| 9. Historique Excel | Import du classeur de suivi : catégories, prévus, transactions | ✅ |
 | 10. Objectifs et alertes | Objectifs d'épargne en enveloppes, alertes de budget | ⏳ |
 | 11. HTTPS local | Certificat généré en local, application installable complète | ⏳ |

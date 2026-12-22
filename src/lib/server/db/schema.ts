@@ -137,6 +137,8 @@ export const imports = sqliteTable('imports', {
 	/** Solde de départ du compte avant ajustement, pour pouvoir annuler l'import */
 	balanceBefore: integer('balance_before'),
 	initialDateBefore: text('initial_date_before'),
+	/** Import d'historique Excel : modifications à défaire en cas d'annulation (JSON) */
+	undo: text('undo'),
 	createdAt: createdAt()
 });
 
