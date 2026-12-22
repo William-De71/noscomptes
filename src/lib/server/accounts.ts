@@ -7,7 +7,7 @@ export type AccountWithBalance = Account & {
 	balance: number;
 	/** Dernière valorisation connue (épargne salariale), sinon null */
 	valuation: { date: string; value: number } | null;
-	/** Valeur à afficher : la valorisation si elle existe, sinon le solde */
+	/** Valeur à afficher : dernière valorisation + versements depuis, sinon le solde */
 	value: number;
 	transactionCount: number;
 };
@@ -39,8 +39,20 @@ export function listAccounts(opts: { includeArchived?: boolean } = {}): AccountW
 	return rows.map(({ account, total, count }) => {
 		const balance = account.initialBalance + total;
 		const valuation = byAccount.get(account.id) ?? null;
-		return { ...account, balance, valuation, value: valuation?.value ?? balance, transactionCount: count };
+		// Valeur estimée : dernière valorisation + versements (ou retraits) faits depuis
+		const value = valuation ? valuation.value + (balance - balanceOn(account, valuation.date)) : balance;
+		return { ...account, balance, valuation, value, transactionCount: count };
 	});
+}
+
+/** Solde comptable d'un compte à la fin d'une journée. */
+export function balanceOn(account: Pick<Account, 'id' | 'initialBalance'>, date: string) {
+	const sum = db
+		.select({ s: sql<number>`coalesce(sum(${transactions.amount}), 0)` })
+		.from(transactions)
+		.where(and(eq(transactions.accountId, account.id), sql`${transactions.date} <= ${date}`))
+		.get()!.s;
+	return account.initialBalance + sum;
 }
 
 export const getAccount = (id: number) => db.select().from(accounts).where(eq(accounts.id, id)).get();

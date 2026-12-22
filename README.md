@@ -46,6 +46,16 @@ automatiquement, corrigeables dans l'aperçu).
 - Le dernier import d'un compte peut être annulé (opérations et solde de départ).
 - Le fichier envoyé n'est gardé qu'en mémoire, deux heures au plus, le temps de l'aperçu.
 
+## Épargne et bilan
+
+- **Épargne** : livrets (plafond, taux, intérêts estimés) et épargne salariale.
+  La valeur d'un PEE ou d'un PER se met à jour en saisissant une
+  valorisation (celle du relevé) ; entre deux valorisations, la valeur estimée
+  ajoute les versements faits depuis. Un graphique suit l'évolution mois par mois.
+- **Bilan annuel** : revenus, dépenses, épargne et taux d'épargne de l'année,
+  graphique mois par mois, principaux postes de dépense et tableau détaillé.
+  Les chiffres reprennent exactement ceux de la page Budget.
+
 ## Sécurité
 
 - **Filtre réseau** : seules les adresses privées (10.x, 172.16-31.x, 192.168.x,
@@ -79,5 +89,5 @@ Les montants sont stockés en centimes.
 | 3. Transactions | Liste filtrable, ajout rapide, virements entre comptes | ✅ |
 | 4. Budget et échéances | Prévu / réel par mois, frais fixes et crédits à cocher, report du solde | ✅ |
 | 5. Import | Relevés bancaires OFX / QIF / CSV, doublons, rapprochement, règles de catégorisation | ✅ |
-| 6. Tableaux de bord | Épargne (valorisations PEE/PER), bilan annuel, graphiques | ⏳ |
+| 6. Tableaux de bord | Épargne (valorisations PEE/PER), bilan annuel, graphiques | ✅ |
 | 7. Finitions | Sauvegarde automatique, export CSV, PWA (icône sur l'écran d'accueil) | ⏳ |

@@ -14,7 +14,7 @@ export const load: PageServerLoad = ({ url }) => {
 	const filters: TxFilters = {
 		month: mois === 'tout' ? null : mois && /^\d{4}-\d{2}$/.test(mois) ? mois : currentMonth(),
 		accountId: intId(p.get('compte')),
-		categoryId: intId(p.get('categorie')),
+		categoryId: p.get('categorie') === 'sans' ? 'sans' : intId(p.get('categorie')),
 		kind: KINDS.includes(kind) ? kind : null,
 		q: (p.get('q') ?? '').trim().slice(0, 100)
 	};

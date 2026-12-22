@@ -4,6 +4,19 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Couleurs des graphiques : palette catégorielle validée (daltonisme compris),
+   avec des teintes propres au mode sombre. */
+:root {
+	--series-1: #257de0;
+	--series-2: #f47230;
+	--chart-grid: #e2e8f0;
+}
+.dark {
+	--series-1: #338ced;
+	--series-2: #e76624;
+	--chart-grid: #1e293b;
+}
+
 @theme {
 	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 	--color-brand-50: #eef2ff;

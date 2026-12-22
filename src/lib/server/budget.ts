@@ -61,17 +61,20 @@ export function monthBudget(month: string) {
 	const carry = initial + before;
 
 	// Réel par catégorie (hors virements)
-	const byCategory = new Map(
-		(ids.length
-			? db
-					.select({ categoryId: transactions.categoryId, total: sql<number>`sum(${transactions.amount})` })
-					.from(transactions)
-					.where(and(inArray(transactions.accountId, ids), isNull(transactions.transferId), like(transactions.date, `${month}-%`)))
-					.groupBy(transactions.categoryId)
-					.all()
-			: []
-		).map((r) => [r.categoryId, r.total])
-	);
+	const categoryRows = ids.length
+		? db
+				.select({
+					categoryId: transactions.categoryId,
+					total: sql<number>`sum(${transactions.amount})`,
+					// Sans catégorie, entrées et sorties restent séparées (sinon elles se compensent)
+					credits: sql<number>`coalesce(sum(case when ${transactions.amount} > 0 then ${transactions.amount} end), 0)`
+				})
+				.from(transactions)
+				.where(and(inArray(transactions.accountId, ids), isNull(transactions.transferId), like(transactions.date, `${month}-%`)))
+				.groupBy(transactions.categoryId)
+				.all()
+		: [];
+	const byCategory = new Map(categoryRows.map((r) => [r.categoryId, r.total]));
 
 	// Virements vers des comptes hors budget = épargne (montant négatif = versé)
 	const savingsFlows = ids.length
@@ -123,11 +126,12 @@ export function monthBudget(month: string) {
 	}
 
 	// Transactions sans catégorie
-	const uncategorized = byCategory.get(null) ?? 0;
-	if (uncategorized) {
-		const line = { key: 'none', name: 'Sans catégorie', icon: 'tag', color: '#94a3b8', planned: 0, fromRecurring: false, href: tx };
-		if (uncategorized > 0) lines.get('revenu')!.push({ ...line, actual: uncategorized });
-		else lines.get('depense')!.push({ ...line, actual: -uncategorized });
+	const none = categoryRows.find((r) => r.categoryId === null);
+	if (none) {
+		const line = { name: 'Sans catégorie', icon: 'tag', color: '#94a3b8', planned: 0, fromRecurring: false, href: `${tx}&categorie=sans` };
+		const debits = none.credits - none.total;
+		if (none.credits) lines.get('revenu')!.push({ ...line, key: 'none+', actual: none.credits });
+		if (debits) lines.get('depense')!.push({ ...line, key: 'none-', actual: debits });
 	}
 
 	// Épargne : un compte par ligne (versements réels / virements prévus)

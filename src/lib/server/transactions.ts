@@ -13,7 +13,8 @@ export type TxFilters = {
 	/** 'YYYY-MM', ou null pour tous les mois */
 	month: string | null;
 	accountId: number | null;
-	categoryId: number | null;
+	/** Une catégorie, ou 'sans' pour les opérations sans catégorie (hors virements) */
+	categoryId: number | 'sans' | null;
 	kind: TxKind | null;
 	q: string;
 };
@@ -25,7 +26,8 @@ export function listTransactions(f: TxFilters, limit = 1000) {
 	const where: SQL[] = [];
 	if (f.month) where.push(like(transactions.date, `${f.month}-%`));
 	if (f.accountId) where.push(eq(transactions.accountId, f.accountId));
-	if (f.categoryId) where.push(eq(transactions.categoryId, f.categoryId));
+	if (f.categoryId === 'sans') where.push(sql`${transactions.categoryId} is null and ${transactions.transferId} is null`);
+	else if (f.categoryId) where.push(eq(transactions.categoryId, f.categoryId));
 	if (f.kind === 'virement') where.push(sql`${transactions.transferId} is not null`);
 	if (f.kind === 'depense') where.push(sql`${transactions.transferId} is null and ${transactions.amount} < 0`);
 	if (f.kind === 'revenu') where.push(sql`${transactions.transferId} is null and ${transactions.amount} > 0`);

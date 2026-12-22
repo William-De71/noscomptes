@@ -52,3 +52,18 @@ export function shiftMonth(month: string, n: number) {
 /** Lit un paramètre « mois » 'YYYY-MM' (mois courant par défaut). */
 export const parseMonth = (value: string | null) =>
 	value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : currentMonth();
+
+const compact = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 });
+/** 123456 → « 1,2 k€ » (axes des graphiques) */
+export const formatCompact = (cents: number) => compact.format(cents / 100);
+
+const shortMonthFmt = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+/** '2026-01' → « janv. » */
+export const formatShortMonth = (month: string) => shortMonthFmt.format(new Date(`${month}-15T12:00:00`));
+
+const percentSigned = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+const percent = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1 });
+/** 0.1234 → « +12,3 % » */
+export const formatPercentSigned = (ratio: number) => percentSigned.format(ratio);
+/** 0.1234 → « 12,3 % » */
+export const formatPercent = (ratio: number) => percent.format(ratio);

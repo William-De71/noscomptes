@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { CalendarCheck, ChartPie, ChevronRight, Landmark, Plus } from '@lucide/svelte';
+	import { CalendarCheck, ChartColumn, ChartPie, ChevronRight, Landmark, Plus } from '@lucide/svelte';
 	import AccountIcon from '#lib/components/AccountIcon.svelte';
+	import ColumnChart from '#lib/components/ColumnChart.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { SAVINGS_ACCOUNT_TYPES } from '#lib/constants.ts';
-	import { formatDate, formatMoney, formatMonth, currentMonth } from '#lib/format.ts';
+	import { formatDate, formatMoney, formatMonth, formatShortMonth, currentMonth } from '#lib/format.ts';
 	import { ACCOUNT_TYPE_LABELS } from '#lib/labels.ts';
 	import type { PageProps } from './$types';
 
@@ -69,17 +70,36 @@
 		</div>
 	{/if}
 
+	{#if data.recent && data.recent.some((r) => r.revenus || r.sorties)}
+		<a href="/bilan" class="card mt-6 block p-4 transition hover:shadow-md sm:p-5">
+			<div class="mb-3 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+				<ChartColumn class="size-4" /> Six derniers mois
+				<ChevronRight class="ml-auto size-4" />
+			</div>
+			<ColumnChart
+				height={180}
+				labels={data.recent.map((r) => formatShortMonth(r.month))}
+				tooltipLabels={data.recent.map((r) => formatMonth(r.month))}
+				series={[
+					{ name: 'Revenus', color: 'var(--series-1)', values: data.recent.map((r) => r.revenus) },
+					{ name: 'Dépenses', color: 'var(--series-2)', values: data.recent.map((r) => r.sorties) }
+				]}
+				label="Revenus et dépenses des six derniers mois"
+			/>
+		</a>
+	{/if}
+
 	{#each [{ title: 'Comptes du quotidien', list: daily }, { title: 'Épargne', list: savings }] as section (section.title)}
 		{#if section.list.length}
 			<h2 class="mt-8 mb-3 px-1 font-semibold">{section.title}</h2>
 			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{#each section.list as account (account.id)}
-					<a href="/transactions?compte={account.id}" class="card flex items-center gap-4 p-4 transition hover:shadow-md">
+					<a href={SAVINGS_ACCOUNT_TYPES.includes(account.type) ? `/epargne/${account.id}` : `/transactions?compte=${account.id}`} class="card flex items-center gap-4 p-4 transition hover:shadow-md">
 						<AccountIcon type={account.type} color={account.color} />
 						<div class="min-w-0 flex-1">
 							<p class="truncate font-medium">{account.name}</p>
 							<p class="truncate text-xs text-slate-500 dark:text-slate-400">
-								{#if account.valuation}Valeur au {formatDate(account.valuation.date)}{:else}{ACCOUNT_TYPE_LABELS[account.type]}{account.owner ? ` · ${account.owner}` : ''}{/if}
+								{#if account.valuation}Valeur estimée · valorisé le {formatDate(account.valuation.date)}{:else}{ACCOUNT_TYPE_LABELS[account.type]}{account.owner ? ` · ${account.owner}` : ''}{/if}
 							</p>
 						</div>
 						<p class="font-semibold tabular-nums {account.value < 0 ? 'text-red-600 dark:text-red-400' : ''}">{formatMoney(account.value)}</p>

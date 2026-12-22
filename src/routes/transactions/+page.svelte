@@ -88,6 +88,7 @@
 	</select>
 	<select class="input" aria-label="Catégorie" value={f.categoryId ?? ''} onchange={(e) => setFilter('categorie', e.currentTarget.value)}>
 		<option value="">Toutes les catégories</option>
+		<option value="sans">Sans catégorie</option>
 		{#each CATEGORY_GROUPS as g (g)}
 			<optgroup label={CATEGORY_GROUP_LABELS[g]}>
 				{#each data.categories.filter((c) => c.group === g) as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
