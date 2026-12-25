@@ -66,6 +66,7 @@
 			{/if}
 			<div class="flex items-center gap-1 border-t border-slate-200 pt-4 dark:border-slate-800">
 				<ThemeToggle />
+				{@render versionLink()}
 				{#if data.authEnabled}
 					<form method="POST" action="/logout" class="ml-auto">
 						<button class="btn-ghost px-2.5" title="Se déconnecter" aria-label="Se déconnecter">
@@ -142,12 +143,19 @@
 								<button class="btn-ghost w-full justify-start"><LogOut class="size-5" /> Se déconnecter</button>
 							</form>
 						{/if}
+						<div class="mt-1 text-center">{@render versionLink()}</div>
 					</div>
 				</div>
 			</div>
 		{/if}
 	</div>
 {/if}
+
+{#snippet versionLink()}
+	{#if data.version}
+		<a href="/reglages/mises-a-jour" class="rounded-lg px-2 py-1 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100" title="Version installée" aria-label="Version {data.version} installée, voir les mises à jour">v{data.version}</a>
+	{/if}
+{/snippet}
 
 {#snippet badge(n: number)}
 	<span class="ml-auto rounded-full bg-red-600 px-1.5 text-xs leading-5 font-semibold text-white" aria-label="{n} à traiter">{n}</span>

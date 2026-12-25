@@ -11,6 +11,7 @@ export const load: LayoutServerLoad = ({ locals }) => {
 		authEnabled: authEnabled(),
 		// Badge du menu : recalculé à chaque navigation et après chaque action
 		alerts: locals.authenticated ? alertCount() : 0,
+		version: update?.current ?? null,
 		newVersion: update?.available ? update.latest.version : null
 	};
 };
