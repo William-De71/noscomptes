@@ -45,36 +45,90 @@ Sur le téléphone :
   <img src="docs/images/alertes-mobile.webp" alt="Alertes sur téléphone, thème sombre" width="190">
 </p>
 
-## Démarrer
+## Installation
 
-Il faut Docker (avec Docker Compose) sur la machine qui héberge l'application :
-un PC allumé, un mini-serveur, un NAS ou un Raspberry Pi (image amd64 et arm64).
+Il faut une machine allumée en permanence, à **adresse IP fixe** : mini-serveur,
+conteneur LXC ou VM Proxmox, NAS, Raspberry Pi (image amd64 et arm64). Les
+commandes ci-dessous sont à lancer en `root` (sinon, avec `sudo`).
 
-```bash
-git clone <adresse-du-dépôt> noscomptes && cd noscomptes
-cp .env.example .env      # puis choisir APP_PASSWORD
-docker compose up -d --build
-```
+### 1. Installer Docker
 
-Ensuite, ouvre `http://<ip-du-serveur>:3003` depuis le PC ou le téléphone
-(ex. `http://192.168.1.20:3003`).
-
-**Sans construire l'image** : chaque version est publiée sur le registre de
-GitHub. Sur le serveur, seuls `compose.yaml` et `.env` sont nécessaires ; mets
-dans `.env` :
+Sur Debian ou Ubuntu, si Docker n'est pas déjà présent :
 
 ```bash
-NOSCOMPTES_IMAGE=ghcr.io/<propriétaire>/noscomptes:latest
+apt update && apt install -y curl ca-certificates
+curl -fsSL https://get.docker.com | sh
+docker run --rm hello-world       # vérifie que Docker fonctionne
+docker compose version
 ```
 
-puis `docker compose pull && docker compose up -d` (et de même pour mettre à jour).
+**Conteneur LXC Proxmox** : active `nesting` et `keyctl`, depuis l'hôte Proxmox :
+
+```bash
+pct set <ID> --features nesting=1,keyctl=1
+pct reboot <ID>
+```
+
+### 2. Récupérer les fichiers
+
+Seuls `compose.yaml` et `.env` sont nécessaires, l'image est déjà construite :
+
+```bash
+mkdir -p /opt/noscomptes/data && cd /opt/noscomptes
+U=https://raw.githubusercontent.com/William-De71/noscomptes/main
+curl -fsSL $U/compose.yaml -o compose.yaml
+curl -fsSL $U/.env.example -o .env
+chown 1000:1000 data              # utilisateur du conteneur
+chmod 600 .env                    # il contient le mot de passe
+```
+
+### 3. Configurer
+
+Dans `.env` (`nano .env`), renseigne :
+
+```bash
+NOSCOMPTES_IMAGE=ghcr.io/william-de71/noscomptes:main
+APP_PASSWORD=ton-mot-de-passe
+TLS_HOSTS=192.168.1.50            # IP fixe du serveur ; vide = HTTP simple
+```
+
+`main` suit la branche principale ; une fois une version publiée, `latest` ou un
+numéro (`1`, `1.0.0`) conviennent aussi. Le port se change avec
+`NOSCOMPTES_PORT` (3003 par défaut).
+
+### 4. Lancer
+
+```bash
+docker compose pull
+docker compose up -d
+docker compose ps                 # « healthy » après quelques secondes
+```
+
+Si `pull` répond `denied` ou `unauthorized`, l'image est encore privée sur
+GitHub (voir « Intégration continue et versions »).
+
+### 5. Installer le certificat et se connecter
+
+Avec `TLS_HOSTS`, [installe le certificat](#installer-le-certificat) une fois sur
+chaque appareil, puis ouvre `https://<ip-du-serveur>:3003`. Sans `TLS_HOSTS`,
+ouvre simplement `http://<ip-du-serveur>:3003`.
+
+### Commandes utiles
 
 | Commande | Effet |
 |---|---|
+| `docker compose pull && docker compose up -d` | Mettre à jour |
 | `docker compose logs -f` | Voir les journaux |
-| `docker compose up -d --build` | Mettre à jour après une modification du code |
-| `docker compose pull && docker compose up -d` | Mettre à jour depuis l'image publiée |
-| `docker compose down` | Arrêter |
+| `docker compose up -d` | Appliquer un changement de `.env` |
+| `docker compose down` | Arrêter (les données restent dans `data/`) |
+
+### Construire l'image depuis les sources
+
+```bash
+git clone https://github.com/William-De71/noscomptes.git && cd noscomptes
+cp .env.example .env              # choisir APP_PASSWORD, sans NOSCOMPTES_IMAGE
+docker compose up -d --build      # à relancer après une modification du code
+```
 
 ### Essayer avec des données de démonstration
 
@@ -120,11 +174,40 @@ sans service extérieur :
   son expiration (rien à refaire sur les appareils).
 
 Le même port sert alors l'application en HTTPS ; une adresse en `http://` y est
-redirigée. Pour installer l'autorité sur un nouvel appareil, ouvre
-`http://<ip-du-serveur>:3003/certificat` (accessible sans connexion) : la page
-propose le fichier et les étapes pour Android, iPhone, Windows, Linux, Mac et
-Firefox. Ensuite, ajoute de nouveau l'application à l'écran d'accueil depuis
-l'adresse en `https://`.
+redirigée, sauf la page `/certificat`.
+
+### Installer le certificat
+
+À faire une fois par appareil. Les mêmes étapes sont affichées dans l'application.
+
+**1. Télécharger** `noscomptes-ca.cer` depuis `http://<ip-du-serveur>:3003/certificat`
+(accessible sans connexion). Si le navigateur passe de lui-même en `https://`,
+accepte l'avertissement cette fois-ci (Avancé › Continuer vers le site) : la page
+propose le même fichier. Ou en ligne de commande :
+
+```bash
+curl -fo noscomptes-ca.cer http://<ip-du-serveur>:3003/certificat/noscomptes-ca.cer
+```
+
+**2. L'installer** selon l'appareil :
+
+| Appareil | Étapes |
+|---|---|
+| **Android** | Paramètres, chercher « certificat CA » › Installer quand même › choisir le fichier |
+| **iPhone, iPad** | Télécharger avec **Safari** › Réglages › Profil téléchargé › Installer, puis Réglages › Général › Informations › Réglages des certificats › **activer la confiance totale** |
+| **Windows** | Double-clic › Installer le certificat › Utilisateur actuel › magasin « Autorités de certification racines de confiance » |
+| **Fedora** | `sudo trust anchor --store noscomptes-ca.cer` |
+| **Debian, Ubuntu** | Importer le fichier dans le navigateur (lignes Firefox et Chrome) |
+| **Mac** | Double-clic › Trousseau « Session », puis Se fier › « Toujours approuver » |
+| **Firefox**, si l'avertissement persiste | Paramètres › Vie privée et sécurité › Afficher les certificats › Autorités › Importer, cocher « identifier des sites web » |
+| **Chrome, Chromium sous Linux**, si l'avertissement persiste | `chrome://certificate-manager` › importer dans les certificats de confiance |
+
+**3. Vérifier** : ferme complètement le navigateur, puis ouvre
+`https://<ip-du-serveur>:3003`. L'avertissement doit avoir disparu. Utilise
+exactement une adresse de `TLS_HOSTS`, le certificat ne vaut que pour elles.
+
+**4. Sur le téléphone**, ajoute ensuite (ou de nouveau) l'application à l'écran
+d'accueil depuis l'adresse en `https://`.
 
 Changer `TLS_HOSTS` crée une nouvelle autorité, à réinstaller sur les appareils.
 `data/tls/ca.key` est la clé de l'autorité : elle est incluse dans le dossier
