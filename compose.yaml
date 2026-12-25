@@ -26,6 +26,9 @@ services:
       BACKUP_COPY_DIR: "${BACKUP_COPY_DIR:-}"
       BACKUP_COPY_KEEP: "${BACKUP_COPY_KEEP:-90}"
       TZ: "${TZ:-Europe/Paris}"
+      # Bouton « Mettre à jour maintenant » (voir watchtower, plus bas)
+      NOSCOMPTES_IMAGE: "${NOSCOMPTES_IMAGE:-}"
+      UPDATER_TOKEN: "${WATCHTOWER_TOKEN:-}"
       # Taille maximale d'un relevé importé
       BODY_SIZE_LIMIT: "10M"
     security_opt:
@@ -33,3 +36,25 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    labels:
+      com.centurylinklabs.watchtower.scope: noscomptes
+
+  # Facultatif, lancé par COMPOSE_PROFILES=updater dans .env. N'agit que quand
+  # Nos Comptes le lui demande, et seulement sur la portée « noscomptes » : les autres
+  # conteneurs du serveur, et un autre Watchtower, ne sont pas concernés.
+  watchtower:
+    image: nickfedor/watchtower:1.23
+    container_name: noscomptes-watchtower
+    profiles: [updater]
+    restart: unless-stopped
+    volumes:
+      # Donne la main sur Docker : ne pas publier de port pour ce conteneur.
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      WATCHTOWER_HTTP_API_ENDPOINTS: update
+      WATCHTOWER_HTTP_API_TOKEN: "${WATCHTOWER_TOKEN:-}"
+      WATCHTOWER_SCOPE: noscomptes
+      WATCHTOWER_CLEANUP: "true"
+    labels:
+      com.centurylinklabs.watchtower.scope: noscomptes
+      com.centurylinklabs.watchtower.enable: "false"  # ne se met pas à jour lui-même

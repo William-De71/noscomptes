@@ -21,6 +21,7 @@ local uniquement** : aucune donnée ne sort de la maison.
   **alertes** : découvert, seuil, budgets dépassés, échéances en retard.
 - **Bilan annuel**, graphiques, export CSV.
 - **Sauvegardes** automatiques, copie possible sur un NAS.
+- **Mises à jour** signalées dans le menu, installables d'un bouton (facultatif).
 - **Installable** sur le téléphone, thème clair et sombre, **HTTPS local** avec
   un certificat généré par l'application.
 
@@ -129,6 +130,28 @@ git clone https://github.com/William-De71/noscomptes.git && cd noscomptes
 cp .env.example .env              # choisir APP_PASSWORD, sans NOSCOMPTES_IMAGE
 docker compose up -d --build      # à relancer après une modification du code
 ```
+
+### Mettre à jour
+
+Le serveur demande à GitHub, toutes les 6 heures, le numéro de la dernière version
+(aucune donnée n'est envoyée). Une nouvelle version est signalée dans le menu, et
+**Réglages › Mises à jour** permet de vérifier tout de suite. Sur le serveur :
+`docker compose pull && docker compose up -d`.
+
+Pour avoir le bouton **Mettre à jour maintenant**, active
+[Watchtower](https://github.com/nicholas-fedor/watchtower) dans `.env`, puis relance
+`docker compose up -d` :
+
+```bash
+NOSCOMPTES_IMAGE=ghcr.io/<propriétaire>/noscomptes:latest
+COMPOSE_PROFILES=updater
+WATCHTOWER_TOKEN=<jeton>      # openssl rand -hex 32
+```
+
+La base est sauvegardée avant chaque mise à jour. Watchtower a accès à Docker, donc
+à tout le serveur : il n'est joignable que par Nos Comptes, n'agit qu'à sa demande et
+seulement sur lui. Le bouton demande une étiquette qui suit les versions (`latest`,
+`1`), pas `1.0.0`, et une image publique.
 
 ### Essayer avec des données de démonstration
 
@@ -353,6 +376,7 @@ Une sauvegarde est faite juste avant, et l'import s'annule comme un relevé
 - **Mot de passe** unique (`APP_PASSWORD`), session de 30 jours dans un cookie
   signé, 5 essais au plus par période de 5 minutes.
 - Aucune ressource externe : polices et icônes sont servies par l'application.
+  Seule la recherche d'une nouvelle version interroge GitHub, sans envoyer de donnée.
 - Conteneur non root, système de fichiers en lecture seule.
 - **HTTPS local** facultatif (`TLS_HOSTS`), avec cookie de session `Secure`.
   Le protocole est fixé par le serveur, jamais par un en-tête du client.
@@ -363,7 +387,7 @@ Une sauvegarde est faite juste avant, et l'import s'annule comme un relevé
 ```bash
 npm install
 npm run dev               # http://localhost:5173 (sans mot de passe si APP_PASSWORD est vide)
-npm run check             # vérification TypeScript / Svelte
+npm run check && npm test # types et comparaison des versions
 npx drizzle-kit generate  # après une modification de src/lib/server/db/schema.ts
 ```
 
@@ -410,6 +434,7 @@ identifiant.
 | 9. Historique Excel | Import du classeur de suivi : catégories, prévus, transactions | ✅ |
 | 10. Objectifs et alertes | Objectifs d'épargne en enveloppes, alertes de budget | ✅ |
 | 11. HTTPS local | Certificat généré en local, application installable complète | ✅ |
+| 12. Mises à jour | Nouvelle version signalée, bouton de mise à jour (Watchtower) | ✅ |
 
 ## Licence
 

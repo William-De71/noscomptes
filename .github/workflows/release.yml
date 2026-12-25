@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  packages: read
 
 jobs:
   release:
@@ -22,6 +23,14 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME, mais package.json indique $version"
             exit 1
           fi
+      # La release déclenche « nouvelle version disponible » dans l'application :
+      # elle ne doit pas paraître avant l'image à télécharger.
+      - name: Attente de l'image Docker
+        timeout-minutes: 45
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/noscomptes:${GITHUB_REF_NAME#v}"
+          echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          until docker manifest inspect "$image" >/dev/null 2>&1; do sleep 15; done
       - name: Création de la release
         env:
           GH_TOKEN: ${{ github.token }}

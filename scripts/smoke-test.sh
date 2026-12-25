@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Essai de démarrage de l'application construite (npm run build) :
 #   1. HTTP : base neuve, migrations, données de démonstration, pages principales ;
-#   2. HTTPS : certificats générés, vérifiés avec l'autorité locale, redirection.
+#   2. mise à jour depuis l'application, avec un faux Watchtower ;
+#   3. HTTPS : certificats générés, vérifiés avec l'autorité locale, redirection.
 # Utilisé par la CI ; se lance aussi en local : bash scripts/smoke-test.sh
 set -euo pipefail
 
@@ -37,11 +38,38 @@ start 3901
 stop
 node scripts/demo-data.mjs "$TMP/demo.db"
 start 3901
-for path in / /transactions /budget /echeances /epargne /objectifs /alertes /bilan /import /reglages /certificat; do
+for path in / /transactions /budget /echeances /epargne /objectifs /alertes /bilan /import /reglages /reglages/mises-a-jour /version /certificat; do
 	expect 200 "http://127.0.0.1:3901$path"
 done
 expect 404 "http://127.0.0.1:3901/certificat/noscomptes-ca.cer"
 stop
+
+echo "== Mise à jour (faux Watchtower)"
+node -e '
+const { DatabaseSync } = require("node:sqlite");
+const db = new DatabaseSync(process.argv[1]);
+db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)").run("update", JSON.stringify({ version: "99.0.0" }));
+' "$TMP/demo.db" 2>/dev/null
+node -e '
+require("node:http").createServer((q, r) => {
+	const ok = q.method === "POST" && q.url === "/v1/update?async=true" && q.headers.authorization === "Bearer jeton";
+	require("node:fs").appendFileSync(process.argv[1], ok ? "ok\n" : "refus\n");
+	r.writeHead(ok ? 202 : 401).end();
+}).listen(3904, "127.0.0.1");
+' "$TMP/watchtower.log" &
+PIDS+=($!)
+install() { curl -s -X POST -H 'Origin: http://127.0.0.1:3901' -H 'Accept: application/json' -H 'Content-Type: application/x-www-form-urlencoded' "http://127.0.0.1:3901/reglages/mises-a-jour?/installer"; }
+UPDATER=(UPDATER_URL=http://127.0.0.1:3904 UPDATER_TOKEN=jeton)
+start 3901 "${UPDATER[@]}" NOSCOMPTES_IMAGE=ghcr.io/essai/noscomptes:latest
+curl -s http://127.0.0.1:3901/ | grep -q '99.0.0' || { echo "✗ nouvelle version non signalée"; exit 1; }
+install | grep -q '"type":"success"' || { echo "✗ mise à jour refusée"; exit 1; }
+[ "$(cat "$TMP/watchtower.log")" = ok ] || { echo "✗ Watchtower mal appelé"; exit 1; }
+ls "$TMP"/sauvegardes/*-manuelle.db >/dev/null || { echo "✗ pas de sauvegarde avant la mise à jour"; exit 1; }
+stop
+start 3901 "${UPDATER[@]}" NOSCOMPTES_IMAGE=ghcr.io/essai/noscomptes:1.0.0
+install | grep -q '"type":"failure"' || { echo "✗ étiquette figée acceptée"; exit 1; }
+stop
+echo "✓ version signalée, base sauvegardée, Watchtower appelé une fois"
 
 echo "== HTTPS"
 start 3902 TLS_HOSTS=127.0.0.1 APP_PASSWORD=essai

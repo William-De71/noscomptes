@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChevronRight, Landmark, LockKeyhole, Tags, Wand2, DatabaseBackup } from '@lucide/svelte';
+	import { ChevronRight, CloudDownload, Landmark, LockKeyhole, Tags, Wand2, DatabaseBackup } from '@lucide/svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 
 	const ITEMS = [
@@ -7,7 +7,8 @@
 		{ href: '/reglages/categories', icon: Tags, title: 'Catégories et budgets', text: 'Revenus, dépenses, frais fixes, crédits, budget prévu par défaut' },
 		{ href: '/reglages/regles', icon: Wand2, title: 'Règles d’import', text: 'Catégorisation automatique des relevés importés' },
 		{ href: '/reglages/sauvegarde', icon: DatabaseBackup, title: 'Sauvegarde et export', text: 'Sauvegardes automatiques de la base, export CSV' },
-		{ href: '/certificat', icon: LockKeyhole, title: 'Connexion sécurisée (HTTPS)', text: 'Certificat à installer sur le téléphone et le PC' }
+		{ href: '/certificat', icon: LockKeyhole, title: 'Connexion sécurisée (HTTPS)', text: 'Certificat à installer sur le téléphone et le PC' },
+		{ href: '/reglages/mises-a-jour', icon: CloudDownload, title: 'Mises à jour', text: 'Version installée, nouvelle version de Nos Comptes' }
 	];
 </script>
 

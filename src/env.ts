@@ -52,6 +52,18 @@ export const variables = defineEnvVars({
 		description: 'Dossier des certificats HTTPS (défaut : dossier « tls » à côté de la base ; fixé par server.js)',
 		schema: optional
 	},
+	NOSCOMPTES_IMAGE: {
+		description: 'Image du conteneur (fixée par compose.yaml), pour savoir si elle suit les nouvelles versions',
+		schema: optional
+	},
+	UPDATER_URL: {
+		description: 'Adresse de Watchtower (défaut : http://watchtower:8080)',
+		schema: (v) => v || 'http://watchtower:8080'
+	},
+	UPDATER_TOKEN: {
+		description: 'Jeton de Watchtower. Vide : pas de bouton « Mettre à jour maintenant ».',
+		schema: optional
+	},
 	ALLOWED_NETWORKS: {
 		description: 'Réseaux autorisés (CIDR séparés par des virgules). Défaut : réseaux privés.',
 		schema: optional

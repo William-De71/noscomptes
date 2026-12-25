@@ -3,6 +3,7 @@ import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { startAutoBackup } from '#lib/server/backup.ts';
 import { initDatabase } from '#lib/server/db/index.ts';
 import { runAutoMoves } from '#lib/server/goals.ts';
+import { startUpdateCheck } from '#lib/server/update.ts';
 import {
 	authEnabled,
 	isAllowedAddress,
@@ -13,6 +14,7 @@ import {
 export const init: ServerInit = () => {
 	initDatabase();
 	startAutoBackup();
+	startUpdateCheck();
 	// Versements mensuels automatiques des objectifs (rattrapés au démarrage, puis vérifiés toutes les heures)
 	const autoMoves = () => {
 		try {

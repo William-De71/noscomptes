@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { page } from '$app/state';
-	import { Bell, LogOut, Menu, Plus, Wallet, X } from '@lucide/svelte';
+	import { Bell, CloudDownload, LogOut, Menu, Plus, Wallet, X } from '@lucide/svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import { isActive, MOBILE_MAIN, NAV } from '#lib/nav.ts';
 	import type { LayoutProps } from './$types';
@@ -59,6 +59,11 @@
 				{/each}
 			</nav>
 
+			{#if data.newVersion}
+				<a href="/reglages/mises-a-jour" class="mb-3 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50 dark:text-brand-100 dark:hover:bg-brand-500/15">
+					<CloudDownload class="size-4" /> Version {data.newVersion} disponible
+				</a>
+			{/if}
 			<div class="flex items-center gap-1 border-t border-slate-200 pt-4 dark:border-slate-800">
 				<ThemeToggle />
 				{#if data.authEnabled}
@@ -78,6 +83,9 @@
 				<span class="font-semibold tracking-tight">Nos Comptes</span>
 			</a>
 			<div class="flex items-center">
+				{#if data.newVersion}
+					<a href="/reglages/mises-a-jour" class="btn-ghost px-2.5 text-brand-700 dark:text-brand-100" title="Version {data.newVersion} disponible" aria-label="Version {data.newVersion} disponible"><CloudDownload class="size-5" /></a>
+				{/if}
 				<a href="/alertes" class="btn-ghost relative px-2.5 {isActive(page.url.pathname, '/alertes') ? 'text-brand-600 dark:text-brand-100' : ''}" aria-label={data.alerts ? `Alertes : ${data.alerts} à traiter` : 'Alertes'}>
 					<Bell class="size-5" />
 					{#if data.alerts}<span class="absolute top-0.5 right-0.5 flex min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-4 font-semibold text-white">{data.alerts}</span>{/if}

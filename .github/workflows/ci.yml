@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - name: Vérification des types (svelte-check)
         run: npm run check
+      - name: Comparaison des versions
+        run: npm test
       - run: npm run build
       - name: Essai de démarrage
         run: bash scripts/smoke-test.sh
